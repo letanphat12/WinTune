@@ -63,7 +63,7 @@
                                                 <TextBlock Text="{x:Bind SourceLabel}" Foreground="{ThemeResource HeroAccentBrush}" FontSize="11" />
                                             </Border>
                                         </StackPanel>
-                                        <TextBlock Text="{x:Bind Item.ImpactNote}" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{x:Bind ImpactNoteDisplay}" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
                                         <TextBlock Text="{x:Bind Item.Command}" FontSize="11" Foreground="{ThemeResource MutedTextBrush}" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
 
@@ -101,7 +101,7 @@
                                                 <TextBlock Text="{x:Bind ProtectedLabel}" Foreground="#D97706" FontSize="11" FontWeight="SemiBold" />
                                             </Border>
                                         </StackPanel>
-                                        <TextBlock Text="{x:Bind Item.Description}" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{x:Bind DescriptionDisplay}" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
                                     </StackPanel>
 
                                     <TextBlock Grid.Column="1" Text="{x:Bind StatusLabel}" FontSize="12" VerticalAlignment="Center" Foreground="{ThemeResource MutedTextBrush}" />

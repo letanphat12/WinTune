@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace WinTuneStudio.WinUI.Services;
 
@@ -369,5 +370,325 @@ public static class Loc
             ("CrashDumpsLogs", AppLanguage.ZhCn) => "系统崩溃转储与旧日志",
             _ => viFallback
         };
+    }
+
+    public static string TranslateCleanerDesc(string category, string viFallback)
+    {
+        if (_current == AppLanguage.Vi) return viFallback;
+        return (category, _current) switch
+        {
+            ("WindowsTemp", AppLanguage.En) => "User and system temporary files, safe to delete.",
+            ("WindowsTemp", AppLanguage.ZhCn) => "用户与系统临时文件，可安全清理。",
+            ("WindowsUpdateCache", AppLanguage.En) => "Downloaded Windows Update packages; Windows will re-download if needed.",
+            ("WindowsUpdateCache", AppLanguage.ZhCn) => "已下载的 Windows 更新缓存，需要时系统会重新下载。",
+            ("DirectXShaderCache", AppLanguage.En) => "Compiled DirectX shaders; automatically regenerated when games/apps run.",
+            ("DirectXShaderCache", AppLanguage.ZhCn) => "已编译的 DirectX 着色器缓存，运行游戏或应用时会自动重建。",
+            ("BrowserCache", AppLanguage.En) => "Cached files for Chrome, Edge, and Firefox; does not touch passwords or history.",
+            ("BrowserCache", AppLanguage.ZhCn) => "Chrome、Edge、Firefox 网页缓存，不会清除密码或历史记录。",
+            ("RecycleBin", AppLanguage.En) => "Files in the Recycle Bin will be permanently deleted.",
+            ("RecycleBin", AppLanguage.ZhCn) => "回收站中的文件将被永久删除。",
+            ("CrashDumpsLogs", AppLanguage.En) => "Crash dumps and old error logs, only useful for debugging.",
+            ("CrashDumpsLogs", AppLanguage.ZhCn) => "崩溃转储与旧系统错误日志，仅在排查故障时有用。",
+            _ => viFallback
+        };
+    }
+
+    public static string TranslateBrowserWarning(string? warning)
+    {
+        if (string.IsNullOrWhiteSpace(warning) || _current == AppLanguage.Vi)
+        {
+            return warning ?? string.Empty;
+        }
+        const string prefix = "Trình duyệt đang chạy: ";
+        const string suffix = ". Hãy đóng trình duyệt trước khi dọn để tránh tệp bị khóa.";
+        if (warning.StartsWith(prefix, StringComparison.Ordinal))
+        {
+            string browsers = warning.Substring(prefix.Length);
+            if (browsers.EndsWith(suffix, StringComparison.Ordinal))
+            {
+                browsers = browsers.Substring(0, browsers.Length - suffix.Length);
+            }
+            return _current == AppLanguage.En
+                ? $"Running browsers: {browsers}. Close them before cleaning to avoid locked files."
+                : $"正在运行的浏览器：{browsers}。清理前请先关闭以避免文件被占用。";
+        }
+        return warning;
+    }
+
+    public static string TranslateStartupImpact(string note)
+    {
+        if (_current == AppLanguage.Vi) return note;
+        return (note.Trim(), _current) switch
+        {
+            ("Thành phần bảo mật, driver hoặc âm thanh; chỉ tắt khi bạn hiểu rõ.", AppLanguage.En)
+                => "Security, driver, or audio component; disable only if you know what it does.",
+            ("Thành phần bảo mật, driver hoặc âm thanh; chỉ tắt khi bạn hiểu rõ.", AppLanguage.ZhCn)
+                => "安全、驱动或音频相关组件；请仅在明确用途时关闭。",
+            ("Ứng dụng người dùng hiện tại; tắt giúp đăng nhập nhanh hơn.", AppLanguage.En)
+                => "Current-user startup app; disabling speeds up Windows sign-in.",
+            ("Ứng dụng người dùng hiện tại; tắt giúp đăng nhập nhanh hơn.", AppLanguage.ZhCn)
+                => "当前用户启动项；禁用可加快系统登录速度。",
+            ("Phím tắt trong thư mục Startup; có thể bật lại bất kỳ lúc nào.", AppLanguage.En)
+                => "Shortcut in Startup folder; can be re-enabled anytime.",
+            ("Phím tắt trong thư mục Startup; có thể bật lại bất kỳ lúc nào.", AppLanguage.ZhCn)
+                => "启动文件夹快捷方式；可随时重新启用。",
+            ("Áp dụng cho mọi tài khoản trên máy; cần quyền Administrator.", AppLanguage.En)
+                => "Applies to all users on this PC; requires Administrator privileges.",
+            ("Áp dụng cho mọi tài khoản trên máy; cần quyền Administrator.", AppLanguage.ZhCn)
+                => "应用于所有系统账户；需要管理员权限。",
+            ("Tác vụ lập lịch khi khởi động; tắt có thể ảnh hưởng cập nhật hoặc đồng bộ app.", AppLanguage.En)
+                => "Scheduled startup task; disabling may affect background updates or app sync.",
+            ("Tác vụ lập lịch khi khởi động; tắt có thể ảnh hưởng cập nhật hoặc đồng bộ app.", AppLanguage.ZhCn)
+                => "开机计划任务；禁用可能会影响应用更新或后台同步。",
+            _ => note
+        };
+    }
+
+    public static string TranslateServiceDesc(string serviceName, string viFallback)
+    {
+        if (_current == AppLanguage.Vi) return viFallback;
+        return (serviceName, _current) switch
+        {
+            ("DiagTrack", AppLanguage.En) => "Collects and sends Windows telemetry to Microsoft. Disabling reduces background I/O.",
+            ("DiagTrack", AppLanguage.ZhCn) => "收集并向微软发送诊断遥测数据，禁用可减少后台占用。",
+            ("dmwappushservice", AppLanguage.En) => "WAP Push telemetry message routing; unnecessary on most personal PCs.",
+            ("dmwappushservice", AppLanguage.ZhCn) => "WAP 推送遥测路由服务，绝大多数个人电脑无需开启。",
+            ("Fax", AppLanguage.En) => "Send and receive faxes; unnecessary without a fax modem.",
+            ("Fax", AppLanguage.ZhCn) => "传真收发服务，无需使用传真机时可关闭。",
+            ("MapsBroker", AppLanguage.En) => "Downloads and updates offline maps for the Maps app.",
+            ("MapsBroker", AppLanguage.ZhCn) => "为地图应用下载和更新离线地图。",
+            ("RetailDemo", AppLanguage.En) => "Retail store demo mode; useless on personal devices.",
+            ("RetailDemo", AppLanguage.ZhCn) => "零售商店演示模式，个人电脑无用。",
+            ("XboxGipSvc", AppLanguage.En) => "Xbox accessory support; disable if you don't use Xbox controllers.",
+            ("XboxGipSvc", AppLanguage.ZhCn) => "Xbox 配件支持服务；不使用 Xbox 手柄时可禁用。",
+            ("XblAuthManager", AppLanguage.En) => "Xbox Live authentication; disable if you don't play Xbox/Game Pass games.",
+            ("XblAuthManager", AppLanguage.ZhCn) => "Xbox Live 身份验证；不玩 Xbox/Game Pass 游戏时可禁用。",
+            ("XblGameSave", AppLanguage.En) => "Syncs Xbox Live game saves to the cloud.",
+            ("XblGameSave", AppLanguage.ZhCn) => "将 Xbox Live 游戏存档同步至云端。",
+            ("XboxNetApiSvc", AppLanguage.En) => "Xbox Live multiplayer networking; disable if not playing Xbox games online.",
+            ("XboxNetApiSvc", AppLanguage.ZhCn) => "Xbox Live 联机网络服务；不联机时可禁用。",
+            ("WMPNetworkSvc", AppLanguage.En) => "Shares Windows Media Player libraries over the local network.",
+            ("WMPNetworkSvc", AppLanguage.ZhCn) => "在局域网共享 Windows Media Player 媒体库。",
+            ("RemoteRegistry", AppLanguage.En) => "Allows remote Registry edits; recommended to disable for better security.",
+            ("RemoteRegistry", AppLanguage.ZhCn) => "允许远程修改注册表，建议禁用以提升安全性。",
+            ("WerSvc", AppLanguage.En) => "Windows Error Reporting service sending crash data to Microsoft.",
+            ("WerSvc", AppLanguage.ZhCn) => "Windows 错误报告服务。",
+            ("wisvc", AppLanguage.En) => "Windows Insider Program service; unnecessary on release builds.",
+            ("wisvc", AppLanguage.ZhCn) => "Windows 预览体验计划服务，非预览版系统无需开启。",
+            ("TrkWks", AppLanguage.En) => "Tracks NTFS file links across networked PCs; rarely needed on personal machines.",
+            ("TrkWks", AppLanguage.ZhCn) => "跟踪局域网内 NTFS 文件链接，个人电脑很少用到。",
+            ("lfsvc", AppLanguage.En) => "Geolocation service; disabling breaks location in Maps, Weather, and Find My Device.",
+            ("lfsvc", AppLanguage.ZhCn) => "地理位置服务；禁用后地图、天气和查找设备将无法定位。",
+            ("PhoneSvc", AppLanguage.En) => "Manages telephony state for Phone Link and PC calling.",
+            ("PhoneSvc", AppLanguage.ZhCn) => "管理手机连接与 PC 通话状态。",
+            ("SysMain", AppLanguage.En) => "Superfetch preloads frequent apps into RAM; disabling saves background I/O on HDD.",
+            ("SysMain", AppLanguage.ZhCn) => "Superfetch 预加载常用应用到内存；关闭可降低磁盘后台读写。",
+            ("Spooler", AppLanguage.En) => "Print Spooler; disabling prevents physical printing and Print to PDF.",
+            ("Spooler", AppLanguage.ZhCn) => "打印后台处理程序；禁用后将无法打印或导出 PDF。",
+            ("WSearch", AppLanguage.En) => "Windows Search indexer; disabling cuts background I/O but slows Start/Explorer search.",
+            ("WSearch", AppLanguage.ZhCn) => "Windows 搜索索引；禁用可降盘耗，但文件与开始菜单搜索会变慢。",
+            ("stisvc", AppLanguage.En) => "Windows Image Acquisition (scanners/cameras); disable if no scanner is connected.",
+            ("stisvc", AppLanguage.ZhCn) => "扫描仪和相机图像采集服务。",
+            ("DPS", AppLanguage.En) => "Diagnostic Policy Service; disabling turns off built-in Windows Troubleshooters.",
+            ("DPS", AppLanguage.ZhCn) => "诊断策略服务；禁用将停用系统自带疑难解答。",
+            ("TermService", AppLanguage.En) => "Remote Desktop Services (Pro/Enterprise); disable if not using Remote Desktop.",
+            ("TermService", AppLanguage.ZhCn) => "远程桌面服务（专业版/企业版）；不使用远程桌面可禁用。",
+            ("bthserv", AppLanguage.En) => "Bluetooth Support Service; disabling disconnects Bluetooth mice, keyboards, and audio.",
+            ("bthserv", AppLanguage.ZhCn) => "蓝牙支持服务；禁用会断开所有蓝牙键鼠与耳机连接。",
+            ("WbioSrvc", AppLanguage.En) => "Windows Biometric Service; disabling turns off Windows Hello fingerprint/face sign-in.",
+            ("WbioSrvc", AppLanguage.ZhCn) => "生物识别服务；禁用后将无法使用指纹或人脸解锁 Windows。",
+            _ => viFallback
+        };
+    }
+
+    public static string TranslateHealthText(string text)
+    {
+        if (_current == AppLanguage.Vi || string.IsNullOrWhiteSpace(text)) return text;
+
+        // Exact matches from core/health.rs
+        switch (text.Trim())
+        {
+            case "Không đọc được tổng dung lượng RAM.":
+                return _current == AppLanguage.En ? "Unable to read total system RAM." : "无法读取系统总内存。";
+            case "Chạy lại Quick Scan với quyền phù hợp để đọc thông số RAM.":
+                return _current == AppLanguage.En ? "Re-run Quick Scan with appropriate privileges to read RAM info." : "请以合适权限重新运行快速扫描以读取内存信息。";
+            case "Dùng RAM Optimizer để dọn Working Set/Standby List và đóng ứng dụng nặng không dùng.":
+                return _current == AppLanguage.En ? "Use RAM Optimizer to trim Working Set/Standby List and close unused heavy apps." : "使用内存优化清理工作集/备用列表并关闭不用的高占用程序。";
+            case "Chạy Junk & Cache Cleaner (xem trước bằng Dry-run) để giải phóng dung lượng.":
+                return _current == AppLanguage.En ? "Run Junk Cleaner (with Dry-Run preview) to free up disk space." : "运行垃圾清理（支持预扫描预览）以释放磁盘空间。";
+            case "Tắt bớt ứng dụng không cần thiết trong Startup Manager để khởi động nhanh hơn.":
+                return _current == AppLanguage.En ? "Disable unnecessary startup apps in Startup & Services for faster boot." : "在启动与服务中禁用不必要的开机自启项以加快开机速度。";
+            case "Chuyển sang Balanced hoặc High Performance khi cắm sạc để máy mượt hơn.":
+                return _current == AppLanguage.En ? "Switch to Balanced or High Performance while plugged in for smoother performance." : "插电时建议切换至“平衡”或“高性能”电源计划以提升流畅度。";
+            case "Cân nhắc dùng High Performance/Ultimate Performance khi cần hiệu năng cao.":
+                return _current == AppLanguage.En ? "Consider High Performance / Ultimate Performance when maximum speed is needed." : "需要极致性能时可切换至“高性能”或“卓越性能”。";
+        }
+
+        var mRam = Regex.Match(text, @"^RAM trống thấp: chỉ còn ([0-9.,]+)% khả dụng\.$");
+        if (mRam.Success)
+        {
+            string pct = mRam.Groups[1].Value;
+            return _current == AppLanguage.En
+                ? $"Low free memory: only {pct}% available."
+                : $"可用内存偏低：仅剩 {pct}% 可用。";
+        }
+
+        var mJunk = Regex.Match(text, @"^Có khoảng ([0-9.,]+) GB file rác/cache có thể dọn\.$");
+        if (mJunk.Success)
+        {
+            string gb = mJunk.Groups[1].Value;
+            return _current == AppLanguage.En
+                ? $"Approximately {gb} GB of junk/cache files can be cleaned."
+                : $"检测到约 {gb} GB 垃圾/缓存文件可清理。";
+        }
+
+        var mStartup = Regex.Match(text, @"^Có (\d+) ứng dụng khởi động cùng Windows\.$");
+        if (mStartup.Success)
+        {
+            string n = mStartup.Groups[1].Value;
+            return _current == AppLanguage.En
+                ? $"{n} applications are configured to run at Windows startup."
+                : $"当前有 {n} 个应用随 Windows 开机自启。";
+        }
+
+        var mSaver = Regex.Match(text, @"^Đang dùng gói nguồn tiết kiệm điện \((.+)\)\.$");
+        if (mSaver.Success)
+        {
+            string plan = mSaver.Groups[1].Value;
+            return _current == AppLanguage.En
+                ? $"Using Power Saver plan ({plan})."
+                : $"当前正在使用节能电源计划 ({plan})。";
+        }
+
+        var mPlan = Regex.Match(text, @"^Gói nguồn hiện tại chưa tối ưu hiệu năng \((.+)\)\.$");
+        if (mPlan.Success)
+        {
+            string plan = mPlan.Groups[1].Value;
+            if (plan == "không xác định") plan = _current == AppLanguage.En ? "unknown" : "未知";
+            return _current == AppLanguage.En
+                ? $"Current power plan is not tuned for peak performance ({plan})."
+                : $"当前电源计划未针对高性能优化 ({plan})。";
+        }
+
+        return text;
+    }
+
+    public static string TranslateSessionTitle(string title)
+    {
+        if (_current == AppLanguage.Vi || string.IsNullOrWhiteSpace(title)) return title;
+
+        if (title.StartsWith("Dịch vụ: ", StringComparison.Ordinal))
+        {
+            string name = title.Substring("Dịch vụ: ".Length);
+            return _current == AppLanguage.En ? $"Service: {name}" : $"服务：{name}";
+        }
+        if (title.StartsWith("Khởi động: ", StringComparison.Ordinal))
+        {
+            string name = title.Substring("Khởi động: ".Length);
+            return _current == AppLanguage.En ? $"Startup: {name}" : $"启动项：{name}";
+        }
+        if (title.StartsWith("Tinh chỉnh: ", StringComparison.Ordinal))
+        {
+            string rawId = title.Substring("Tinh chỉnh: ".Length);
+            string label = TranslateTweakName(rawId, rawId);
+            return _current == AppLanguage.En ? $"Tweak: {label}" : $"系统调优：{label}";
+        }
+        if (title.StartsWith("GPU ưu tiên: ", StringComparison.Ordinal))
+        {
+            string app = title.Substring("GPU ưu tiên: ".Length);
+            return _current == AppLanguage.En ? $"GPU Preference: {app}" : $"显卡偏好：{app}";
+        }
+        if (title.StartsWith("Xóa cấu hình GPU: ", StringComparison.Ordinal))
+        {
+            string app = title.Substring("Xóa cấu hình GPU: ".Length);
+            return _current == AppLanguage.En ? $"Remove GPU Preference: {app}" : $"移除显卡偏好：{app}";
+        }
+        if (title.StartsWith("Preset: ", StringComparison.Ordinal))
+        {
+            if (title.Contains("Văn Phòng", StringComparison.Ordinal))
+                return _current == AppLanguage.En ? "Preset: Office Laptop (Smooth + Cool)" : "预设：办公笔记本（流畅 + 低温）";
+            if (title.Contains("Gaming", StringComparison.Ordinal))
+                return _current == AppLanguage.En ? "Preset: Gaming / Heavy Multitasking" : "预设：游戏 / 重度多任务";
+            if (title.Contains("Mặc định", StringComparison.Ordinal))
+                return _current == AppLanguage.En ? "Preset: Windows Default" : "预设：Windows 默认设置";
+        }
+        return title;
+    }
+
+    public static string TranslateActionDesc(string desc)
+    {
+        if (_current == AppLanguage.Vi || string.IsNullOrWhiteSpace(desc)) return desc;
+
+        var mSvc = Regex.Match(desc, @"^Đổi chế độ dịch vụ (.+?): (.+?) -> (.+)$");
+        if (mSvc.Success)
+        {
+            string svc = mSvc.Groups[1].Value;
+            string from = mSvc.Groups[2].Value;
+            string to = mSvc.Groups[3].Value;
+            return _current == AppLanguage.En
+                ? $"Change service {svc}: {from} -> {to}"
+                : $"更改服务 {svc} 启动模式：{from} -> {to}";
+        }
+
+        if (desc.StartsWith("Bật khởi động cùng Windows: ", StringComparison.Ordinal))
+        {
+            string name = desc.Substring("Bật khởi động cùng Windows: ".Length);
+            return _current == AppLanguage.En ? $"Enable startup item: {name}" : $"启用开机启动项：{name}";
+        }
+        if (desc.StartsWith("Tắt khởi động cùng Windows: ", StringComparison.Ordinal))
+        {
+            string name = desc.Substring("Tắt khởi động cùng Windows: ".Length);
+            return _current == AppLanguage.En ? $"Disable startup item: {name}" : $"禁用开机启动项：{name}";
+        }
+
+        var mPower = Regex.Match(desc, @"^Đổi Power Plan từ (.+?) sang (.+)$");
+        if (mPower.Success)
+        {
+            return _current == AppLanguage.En
+                ? $"Switch Power Plan from {mPower.Groups[1].Value} to {mPower.Groups[2].Value}"
+                : $"切换电源计划：{mPower.Groups[1].Value} -> {mPower.Groups[2].Value}";
+        }
+        if (desc.StartsWith("Chuyển Power Plan sang ", StringComparison.Ordinal))
+        {
+            string guid = desc.Substring("Chuyển Power Plan sang ".Length);
+            return _current == AppLanguage.En ? $"Switch Power Plan to {guid}" : $"切换电源计划至 {guid}";
+        }
+
+        var mTweak = Regex.Match(desc, @"^(.+?) \((Bật|Mặc định)\)$");
+        if (mTweak.Success)
+        {
+            string viName = mTweak.Groups[1].Value;
+            bool isOn = mTweak.Groups[2].Value == "Bật";
+            string id = viName switch
+            {
+                "Tăng tốc độ mở Menu" => "MenuShowDelay",
+                "Tắt hiệu ứng trong suốt (Transparency)" => "DisableTransparency",
+                "Giảm hiệu ứng hoạt ảnh thừa" => "ReduceAnimations",
+                "Tắt ứng dụng chạy nền không cần thiết" => "DisableBackgroundApps",
+                "Tắt Game DVR / Quay nền" => "DisableGameDvr",
+                "Bật Hardware-Accelerated GPU Scheduling (HAGS)" => "EnableHags",
+                "Tắt NVIDIA Telemetry" => "DisableNvidiaTelemetry",
+                _ => string.Empty
+            };
+            string localizedName = string.IsNullOrEmpty(id) ? viName : TranslateTweakName(id, viName);
+            string stateLabel = isOn ? T("applied_state") : T("default_state");
+            return $"{localizedName} ({stateLabel})";
+        }
+
+        if (desc.StartsWith("Xóa cấu hình ưu tiên GPU của ", StringComparison.Ordinal))
+        {
+            string app = desc.Substring("Xóa cấu hình ưu tiên GPU của ".Length);
+            return _current == AppLanguage.En ? $"Remove GPU preference for {app}" : $"移除 {app} 的显卡偏好";
+        }
+
+        var mGpu = Regex.Match(desc, @"^Ưu tiên GPU \((.+?)\) cho (.+)$");
+        if (mGpu.Success)
+        {
+            return _current == AppLanguage.En
+                ? $"Set GPU preference for {mGpu.Groups[2].Value}"
+                : $"为 {mGpu.Groups[2].Value} 设置显卡偏好";
+        }
+
+        return desc;
     }
 }

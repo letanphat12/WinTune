@@ -111,7 +111,7 @@ public sealed partial class DashboardPage : Page
         {
             foreach (string issue in res.Report.Issues)
             {
-                IssuesListPanel.Children.Add(new TextBlock { Text = $"• {issue}", FontSize = 13, TextWrapping = TextWrapping.Wrap });
+                IssuesListPanel.Children.Add(new TextBlock { Text = $"• {Loc.TranslateHealthText(issue)}", FontSize = 13, TextWrapping = TextWrapping.Wrap });
             }
         }
 
@@ -124,7 +124,7 @@ public sealed partial class DashboardPage : Page
         {
             foreach (string rec in res.Report.Recommendations)
             {
-                RecommendationsListPanel.Children.Add(new TextBlock { Text = $"→ {rec}", FontSize = 13, TextWrapping = TextWrapping.Wrap });
+                RecommendationsListPanel.Children.Add(new TextBlock { Text = $"→ {Loc.TranslateHealthText(rec)}", FontSize = 13, TextWrapping = TextWrapping.Wrap });
             }
         }
     }

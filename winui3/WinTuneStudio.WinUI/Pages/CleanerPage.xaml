@@ -63,7 +63,7 @@
                                                 <TextBlock Text="{x:Bind NeedAdminLabel}" Foreground="#0284C7" FontSize="11" FontWeight="SemiBold" />
                                             </Border>
                                         </StackPanel>
-                                        <TextBlock Text="{x:Bind Item.Description}" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{x:Bind DescriptionDisplay}" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
                                         <TextBlock Text="{x:Bind BrowserWarning}" Visibility="{x:Bind HasBrowserWarning}" FontSize="12" Foreground="#D97706" FontWeight="SemiBold" TextWrapping="Wrap" />
                                     </StackPanel>
 

@@ -19,6 +19,7 @@ public sealed class StartupRowVm
     public SolidColorBrush RiskBg { get; }
     public SolidColorBrush RiskFg { get; }
     public string SourceLabel { get; }
+    public string ImpactNoteDisplay { get; }
     public string OnLabel { get; }
     public string OffLabel { get; }
 
@@ -27,6 +28,7 @@ public sealed class StartupRowVm
         Item = item;
         (RiskLabel, RiskBg, RiskFg) = UiHelpers.GetRiskStyle(item.RiskLevel);
         SourceLabel = UiHelpers.TranslateStartupSource(item.Source);
+        ImpactNoteDisplay = Loc.TranslateStartupImpact(item.ImpactNote);
         OnLabel = Loc.T("on");
         OffLabel = Loc.T("off");
     }
@@ -39,6 +41,7 @@ public sealed class ServiceRowVm
     public SolidColorBrush RiskBg { get; }
     public SolidColorBrush RiskFg { get; }
     public string StatusLabel { get; }
+    public string DescriptionDisplay { get; }
     public string ProtectedLabel { get; }
     public string ModeAutoLabel { get; }
     public string ModeManualLabel { get; }
@@ -50,6 +53,7 @@ public sealed class ServiceRowVm
         Item = item;
         (RiskLabel, RiskBg, RiskFg) = UiHelpers.GetRiskStyle(item.RiskLevel);
         StatusLabel = UiHelpers.TranslateServiceStatus(item.Status);
+        DescriptionDisplay = Loc.TranslateServiceDesc(item.Name, item.Description);
         ProtectedLabel = Loc.T("protected_whitelist");
         ModeAutoLabel = Loc.T("mode_auto");
         ModeManualLabel = Loc.T("mode_manual");

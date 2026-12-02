@@ -16,6 +16,7 @@ public sealed class CleanerRowVm
     public JunkScanItem Item { get; }
     public bool Selected { get; set; }
     public string DisplayLabel { get; }
+    public string DescriptionDisplay { get; }
     public string RiskLabel { get; }
     public SolidColorBrush RiskBg { get; }
     public SolidColorBrush RiskFg { get; }
@@ -23,17 +24,19 @@ public sealed class CleanerRowVm
     public string FileCountLabel { get; }
     public string NeedAdminLabel { get; }
     public bool HasBrowserWarning => !string.IsNullOrWhiteSpace(Item.BrowserRunningWarning);
-    public string BrowserWarning => Item.BrowserRunningWarning ?? string.Empty;
+    public string BrowserWarning { get; }
 
     public CleanerRowVm(JunkScanItem item, bool? preserveSelected = null)
     {
         Item = item;
         Selected = preserveSelected ?? (item.TotalBytes > 0 && string.IsNullOrWhiteSpace(item.BrowserRunningWarning));
         DisplayLabel = Loc.TranslateCleanerLabel(item.Category, item.Label);
+        DescriptionDisplay = Loc.TranslateCleanerDesc(item.Category, item.Description);
         (RiskLabel, RiskBg, RiskFg) = UiHelpers.GetRiskStyle(item.RiskLevel);
         SizeLabel = UiHelpers.FormatBytes(item.TotalBytes);
         FileCountLabel = $"{UiHelpers.FormatNumber(item.FileCount)} {Loc.T("files_unit")}";
         NeedAdminLabel = Loc.T("need_admin");
+        BrowserWarning = Loc.TranslateBrowserWarning(item.BrowserRunningWarning);
     }
 }
 

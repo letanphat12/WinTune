@@ -15,6 +15,7 @@ namespace WinTuneStudio.WinUI.Pages;
 public sealed class ActionRowVm
 {
     public ActionRecord Action { get; }
+    public string DescriptionDisplay { get; }
     public string RiskLabel { get; }
     public SolidColorBrush RiskBg { get; }
     public SolidColorBrush RiskFg { get; }
@@ -25,6 +26,7 @@ public sealed class ActionRowVm
     public ActionRowVm(ActionRecord action)
     {
         Action = action;
+        DescriptionDisplay = Loc.TranslateActionDesc(action.Description);
         (RiskLabel, RiskBg, RiskFg) = UiHelpers.GetRiskStyle(action.RiskLevel);
         RbActionLabel = Loc.T("sf_rb_action");
         RolledBackLabel = Loc.T("sf_rolled_back");
@@ -34,6 +36,7 @@ public sealed class ActionRowVm
 public sealed class SessionRowVm
 {
     public SessionRecord Session { get; }
+    public string TitleDisplay { get; }
     public string TimeLabel { get; }
     public string HasRpLabel { get; }
     public string RbSessionLabel { get; }
@@ -45,6 +48,7 @@ public sealed class SessionRowVm
     public SessionRowVm(SessionRecord session)
     {
         Session = session;
+        TitleDisplay = Loc.TranslateSessionTitle(session.Title);
         TimeLabel = $"{UiHelpers.FormatTimestamp(session.CreatedAt)} • {session.Actions.Count} {Loc.T("sf_ops_unit")}";
         HasRpLabel = Loc.T("sf_has_rp");
         RbSessionLabel = Loc.T("sf_rb_session");
