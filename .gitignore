@@ -1,0 +1,27 @@
+# Build outputs & caches
+src-tauri/target/
+node_modules/
+dist/
+dist-web/
+release/
+release-winui3/
+release-winui3-v2/
+WinTuneStudio-v1.0/
+WinTune-v1.0/
+*.zip
+*.log
+orchestration.log
+
+# .NET / WinUI local tooling & build artifacts
+winui3/.dotnet/
+winui3/.nuget/
+winui3/**/bin/
+winui3/**/obj/
+winui3/**/.vs/
+*.user
+*.suo
+
+# Secrets & local agent config
+.env
+.env.*
+.claude/

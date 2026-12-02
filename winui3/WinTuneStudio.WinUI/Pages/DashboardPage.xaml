@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="WinTuneStudio.WinUI.Pages.DashboardPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="18" MaxWidth="1120">
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Spacing="4">
+                    <TextBlock x:Name="TitleText" Text="Tổng quan Hệ thống" Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock x:Name="SubtitleText" Text="Theo dõi tài nguyên thời gian thực (1 giây/lần) và đánh giá sức khỏe toàn máy." Style="{StaticResource PageSubtitleStyle}" />
+                </StackPanel>
+
+                <Button
+                    x:Name="QuickScanButton"
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    Style="{ThemeResource AccentButtonStyle}"
+                    Click="QuickScanButton_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE9D9;" FontSize="15" />
+                        <TextBlock x:Name="QuickScanBtnText" Text="Quét sức khỏe nhanh" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <InfoBar x:Name="ErrorBanner" Severity="Error" IsOpen="False" Title="Không thể đọc Telemetry" />
+
+            <!-- Primary Telemetry Cards (2x2 Grid) -->
+            <Grid ColumnSpacing="14" RowSpacing="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource FluentCardStyle}">
+                    <StackPanel Spacing="10">
+                        <Grid>
+                            <TextBlock x:Name="RamCardLabel" Text="Bộ nhớ RAM" Foreground="{ThemeResource MutedTextBrush}" FontSize="12" FontWeight="SemiBold" />
+                            <FontIcon Glyph="&#xE964;" FontSize="15" HorizontalAlignment="Right" Foreground="#0EA5E9" />
+                        </Grid>
+                        <TextBlock x:Name="RamHeadlineText" Text="-- / -- GB" FontSize="22" FontWeight="SemiBold" />
+                        <ProgressBar x:Name="RamUsageBar" Minimum="0" Maximum="100" Value="0" Foreground="#0EA5E9" />
+                        <TextBlock x:Name="RamDetailText" Text="Standby: -- • Trống: --" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource FluentCardStyle}">
+                    <StackPanel Spacing="10">
+                        <Grid>
+                            <TextBlock x:Name="CpuCardLabel" Text="Vi xử lý CPU" Foreground="{ThemeResource MutedTextBrush}" FontSize="12" FontWeight="SemiBold" />
+                            <FontIcon Glyph="&#xE950;" FontSize="15" HorizontalAlignment="Right" Foreground="#8B5CF6" />
+                        </Grid>
+                        <TextBlock x:Name="CpuHeadlineText" Text="-- %" FontSize="22" FontWeight="SemiBold" />
+                        <ProgressBar x:Name="CpuUsageBar" Minimum="0" Maximum="100" Value="0" Foreground="#8B5CF6" />
+                        <TextBlock x:Name="CpuDetailText" Text="-- MHz • --" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource FluentCardStyle}">
+                    <StackPanel Spacing="10">
+                        <Grid>
+                            <TextBlock x:Name="DiskCardLabel" Text="Ổ đĩa &amp; I/O" Foreground="{ThemeResource MutedTextBrush}" FontSize="12" FontWeight="SemiBold" />
+                            <FontIcon Glyph="&#xEDA2;" FontSize="15" HorizontalAlignment="Right" Foreground="#10B981" />
+                        </Grid>
+                        <TextBlock x:Name="DiskHeadlineText" Text="-- GB" FontSize="22" FontWeight="SemiBold" />
+                        <TextBlock x:Name="DiskIoText" Text="-- KB/s" FontSize="13" />
+                        <TextBlock x:Name="DiskSubLabel" Text="Ổ hệ thống Windows" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource FluentCardStyle}">
+                    <StackPanel Spacing="10">
+                        <Grid>
+                            <TextBlock x:Name="PowerCardLabel" Text="Nguồn &amp; Pin" Foreground="{ThemeResource MutedTextBrush}" FontSize="12" FontWeight="SemiBold" />
+                            <FontIcon Glyph="&#xE83F;" FontSize="15" HorizontalAlignment="Right" Foreground="#F59E0B" />
+                        </Grid>
+                        <TextBlock x:Name="BatteryHeadlineText" Text="--" FontSize="22" FontWeight="SemiBold" />
+                        <TextBlock x:Name="PowerPlanText" Text="Power Plan: --" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Quick Health Scan Result Card -->
+            <Border Style="{StaticResource FluentCardStyle}">
+                <StackPanel Spacing="14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Name="DiagTitleText" Text="Chẩn đoán Sức khỏe Hệ thống" Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock x:Name="ScanSubtitleText" Text="" Style="{StaticResource PageSubtitleStyle}" />
+                        </StackPanel>
+                        <ProgressRing x:Name="ScanProgressRing" Grid.Column="1" IsActive="False" Visibility="Collapsed" Width="26" Height="26" />
+                    </Grid>
+
+                    <Border x:Name="ScanEmptyPanel" Style="{StaticResource SubtleCardStyle}">
+                        <TextBlock x:Name="ScanEmptyText" Text="" FontSize="13" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                    </Border>
+
+                    <Grid x:Name="ScanResultPanel" Visibility="Collapsed" ColumnSpacing="20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Style="{StaticResource SubtleCardStyle}">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6" Padding="8">
+                                <TextBlock x:Name="HealthScoreText" Text="92" FontSize="44" FontWeight="Bold" HorizontalAlignment="Center" />
+                                <TextBlock x:Name="HealthGradeText" Text="Xuất sắc" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                <TextBlock x:Name="HealthMetricsText" Text="" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextAlignment="Center" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Grid.Column="1" Spacing="10">
+                            <TextBlock x:Name="IssuesHeaderText" Text="Vấn đề phát hiện" FontWeight="SemiBold" FontSize="13" />
+                            <StackPanel x:Name="IssuesListPanel" Spacing="6" />
+                            <TextBlock x:Name="RecsHeaderText" Text="Khuyến nghị tối ưu" FontWeight="SemiBold" FontSize="13" Margin="0,6,0,0" />
+                            <StackPanel x:Name="RecommendationsListPanel" Spacing="6" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

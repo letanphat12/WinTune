@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="WinTuneStudio.WinUI.Pages.CleanerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:pages="using:WinTuneStudio.WinUI.Pages">
+
+    <Grid RowSpacing="16" MaxWidth="1120">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="4">
+                <TextBlock x:Name="TitleText" Text="Dọn rác &amp; Cache Sâu (Dry-Run)" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock x:Name="SubtitleText" Text="" Style="{StaticResource PageSubtitleStyle}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Button x:Name="CancelButton" Content="Hủy tác vụ" Visibility="Collapsed" Click="CancelButton_Click" />
+                <Button x:Name="ScanButton" Content="1. Quét Dry-Run" Click="ScanButton_Click" />
+                <Button x:Name="CleanButton" Content="2. Dọn các mục đã chọn" IsEnabled="False" Style="{ThemeResource AccentButtonStyle}" Click="CleanButton_Click" />
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Grid.Row="1" Spacing="8">
+            <ProgressBar x:Name="OperationProgress" IsIndeterminate="True" Visibility="Collapsed" />
+            <InfoBar x:Name="SummaryBanner" IsOpen="False" IsClosable="True" />
+        </StackPanel>
+
+        <Border Grid.Row="2" Style="{StaticResource FluentCardStyle}" Padding="10">
+            <Grid>
+                <StackPanel x:Name="EmptyPanel" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+                    <FontIcon Glyph="&#xE74D;" FontSize="36" Foreground="{ThemeResource MutedTextBrush}" />
+                    <TextBlock x:Name="EmptyText" Text="" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <ListView x:Name="CategoriesListView" SelectionMode="None" Visibility="Collapsed">
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="pages:CleanerRowVm">
+                            <Border Padding="14,12" Margin="0,4" CornerRadius="8" Background="{ThemeResource CardSurfaceSubtleBrush}" BorderBrush="{ThemeResource CardStrokeBrush}" BorderThickness="1">
+                                <Grid ColumnSpacing="14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <CheckBox Grid.Column="0" IsChecked="{x:Bind Selected, Mode=TwoWay}" VerticalAlignment="Center" />
+
+                                    <StackPanel Grid.Column="1" Spacing="4">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock Text="{x:Bind DisplayLabel}" FontWeight="SemiBold" FontSize="14" />
+                                            <Border CornerRadius="4" Padding="6,2" Background="{x:Bind RiskBg}">
+                                                <TextBlock Text="{x:Bind RiskLabel}" Foreground="{x:Bind RiskFg}" FontSize="11" FontWeight="SemiBold" />
+                                            </Border>
+                                            <Border Visibility="{x:Bind Item.RequiresAdmin}" CornerRadius="4" Padding="6,2" Background="#240EA5E9">
+                                                <TextBlock Text="{x:Bind NeedAdminLabel}" Foreground="#0284C7" FontSize="11" FontWeight="SemiBold" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{x:Bind Item.Description}" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{x:Bind BrowserWarning}" Visibility="{x:Bind HasBrowserWarning}" FontSize="12" Foreground="#D97706" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="2">
+                                        <TextBlock Text="{x:Bind SizeLabel}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                        <TextBlock Text="{x:Bind FileCountLabel}" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" HorizontalAlignment="Right" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>
