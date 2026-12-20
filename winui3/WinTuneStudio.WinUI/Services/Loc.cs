@@ -788,6 +788,20 @@ public static class Loc
                 "Tắt Game DVR / Quay nền" => "DisableGameDvr",
                 "Bật Hardware-Accelerated GPU Scheduling (HAGS)" => "EnableHags",
                 "Tắt NVIDIA Telemetry" => "DisableNvidiaTelemetry",
+                "Tắt Windows Diagnostic Telemetry" => "DisableWindowsTelemetry",
+                "Tắt Advertising ID" => "DisableAdvertisingId",
+                "Tắt Activity History (Timeline)" => "DisableActivityHistory",
+                "Tắt gợi ý tìm kiếm web Bing trong Start" => "DisableBingStartSearch",
+                "Tắt mẹo & gợi ý quảng cáo Windows" => "DisableWindowsTips",
+                "Tắt Widgets trên Taskbar" => "DisableWidgets",
+                "Luôn hiện đuôi mở rộng tệp" => "ShowFileExtensions",
+                "Hiện tệp và thư mục ẩn" => "ShowHiddenFiles",
+                "Mở File Explorer thẳng vào This PC" => "ExplorerOpenThisPc",
+                "Bật menu chuột phải cổ điển (Windows 11)" => "ClassicContextMenu",
+                "Tắt gợi ý/quảng cáo màn hình khóa" => "DisableLockScreenAds",
+                "Tắt Ngủ đông (Hibernate & hiberfil.sys)" => "DisableHibernate",
+                "Tắt USB Selective Suspend" => "DisableUsbSelectiveSuspend",
+                "Tắt AMD ULPS (Ultra Low Power State)" => "DisableAmdUlps",
                 _ => string.Empty
             };
             string localizedName = string.IsNullOrEmpty(id) ? viName : TranslateTweakName(id, viName);
@@ -825,5 +839,173 @@ public static class Loc
         }
 
         return desc;
+    }
+
+    public static string TranslateAppxDesc(string name, bool isProtected, string viFallback)
+    {
+        if (_current == AppLanguage.Vi) return viFallback;
+        string? translated = (name.Trim().ToLowerInvariant(), _current) switch
+        {
+            ("clipchamp.clipchamp", AppLanguage.En) => "Pre-installed Microsoft basic video editor.",
+            ("clipchamp.clipchamp", AppLanguage.ZhCn) => "微软预装的基础视频编辑器。",
+            ("microsoft.bingnews", AppLanguage.En) => "Pre-installed MSN/Bing news reader app.",
+            ("microsoft.bingnews", AppLanguage.ZhCn) => "预装的 MSN/Bing 新闻阅读应用。",
+            ("microsoft.bingweather", AppLanguage.En) => "Pre-installed MSN weather forecast app.",
+            ("microsoft.bingweather", AppLanguage.ZhCn) => "预装的 MSN 天气预报应用。",
+            ("microsoft.bingfinance", AppLanguage.En) => "MSN finance and stock tracking app.",
+            ("microsoft.bingfinance", AppLanguage.ZhCn) => "MSN 财经与股票追踪应用。",
+            ("microsoft.bingsports", AppLanguage.En) => "MSN sports news app.",
+            ("microsoft.bingsports", AppLanguage.ZhCn) => "MSN 体育新闻应用。",
+            ("microsoft.microsoftsolitairecollection", AppLanguage.En) => "Solitaire card game collection with ads.",
+            ("microsoft.microsoftsolitairecollection", AppLanguage.ZhCn) => "含广告的纸牌游戏合集。",
+            ("microsoft.549981c3f5f10", AppLanguage.En) => "Legacy Cortana voice assistant (discontinued).",
+            ("microsoft.549981c3f5f10", AppLanguage.ZhCn) => "已停止支持的旧版 Cortana 语音助手。",
+            ("microsoft.gethelp", AppLanguage.En) => "Microsoft online support app.",
+            ("microsoft.gethelp", AppLanguage.ZhCn) => "微软在线支持与帮助应用。",
+            ("microsoft.getstarted", AppLanguage.En) => "Pre-installed Windows tips and onboarding app.",
+            ("microsoft.getstarted", AppLanguage.ZhCn) => "预装的 Windows 使用技巧与入门应用。",
+            ("microsoft.mixedreality.portal", AppLanguage.En) => "Windows Mixed Reality VR portal.",
+            ("microsoft.mixedreality.portal", AppLanguage.ZhCn) => "Windows 混合现实门户应用。",
+            ("microsoft.people", AppLanguage.En) => "Legacy Microsoft People contacts app.",
+            ("microsoft.people", AppLanguage.ZhCn) => "旧版 Microsoft 人脉联系人应用。",
+            ("microsoft.skypeapp", AppLanguage.En) => "Pre-installed Skype video calling app.",
+            ("microsoft.skypeapp", AppLanguage.ZhCn) => "预装的 Skype 视频通话应用。",
+            ("microsoft.windowsfeedbackhub", AppLanguage.En) => "Tool for sending feedback and diagnostics to Microsoft.",
+            ("microsoft.windowsfeedbackhub", AppLanguage.ZhCn) => "向微软发送反馈与诊断信息的工具。",
+            ("microsoft.microsoftofficehub", AppLanguage.En) => "Microsoft 365 web promotional hub.",
+            ("microsoft.microsoftofficehub", AppLanguage.ZhCn) => "Microsoft 365 网页推广门户。",
+            ("microsoft.todos", AppLanguage.En) => "Microsoft To Do task management app.",
+            ("microsoft.todos", AppLanguage.ZhCn) => "Microsoft To Do 待办任务管理应用。",
+            ("microsoft.powerautomatedesktop", AppLanguage.En) => "Power Automate workflow automation tool.",
+            ("microsoft.powerautomatedesktop", AppLanguage.ZhCn) => "Power Automate 桌面流程自动化工具。",
+            ("microsoftcorporationii.quickassist", AppLanguage.En) => "Quick Assist remote support tool.",
+            ("microsoftcorporationii.quickassist", AppLanguage.ZhCn) => "快速助手远程支持工具。",
+            ("microsoft.outlookforwindows", AppLanguage.En) => "New WebView2-based Outlook app.",
+            ("microsoft.outlookforwindows", AppLanguage.ZhCn) => "基于 WebView2 的新版 Outlook 应用。",
+            ("microsoft.windows.devhome", AppLanguage.En) => "Pre-installed Windows 11 developer dashboard.",
+            ("microsoft.windows.devhome", AppLanguage.ZhCn) => "Windows 11 预装的开发者主页。",
+            ("microsoft.yourphone", AppLanguage.En) => "Phone Link for connecting Android/iOS to PC.",
+            ("microsoft.yourphone", AppLanguage.ZhCn) => "用于连接手机与电脑的“手机连接”应用。",
+            ("microsoft.zunemusic", AppLanguage.En) => "Default Windows Media Player app.",
+            ("microsoft.zunemusic", AppLanguage.ZhCn) => "默认 Windows 媒体播放器应用。",
+            ("microsoft.zunevideo", AppLanguage.En) => "Microsoft Movies & TV app.",
+            ("microsoft.zunevideo", AppLanguage.ZhCn) => "微软电影和电视应用。",
+            ("microsoft.windowssoundrecorder", AppLanguage.En) => "Default Sound Recorder app.",
+            ("microsoft.windowssoundrecorder", AppLanguage.ZhCn) => "默认录音机应用。",
+            ("microsoft.gamingapp", AppLanguage.En) => "Xbox / PC Game Pass app.",
+            ("microsoft.gamingapp", AppLanguage.ZhCn) => "Xbox / PC Game Pass 应用。",
+            ("microsoft.xboxgamingoverlay", AppLanguage.En) => "Xbox Game Bar screen recording and performance overlay.",
+            ("microsoft.xboxgamingoverlay", AppLanguage.ZhCn) => "Xbox Game Bar 录屏与性能覆盖层。",
+            ("microsoft.xbox.tcui", AppLanguage.En) => "Xbox Live community UI component.",
+            ("microsoft.xbox.tcui", AppLanguage.ZhCn) => "Xbox Live 社区界面组件。",
+            ("microsoft.xboxspeechtotextoverlay", AppLanguage.En) => "In-game speech-to-text overlay for Xbox.",
+            ("microsoft.xboxspeechtotextoverlay", AppLanguage.ZhCn) => "Xbox 游戏内语音转文字覆盖层。",
+            ("microsoft.bingsearch", AppLanguage.En) => "Bing web search integration in Windows Search.",
+            ("microsoft.bingsearch", AppLanguage.ZhCn) => "Windows 搜索中的 Bing 网页搜索集成。",
+            ("microsoftwindows.client.webexperience", AppLanguage.En) => "Windows 11 Taskbar Widgets and news web experience pack.",
+            ("microsoftwindows.client.webexperience", AppLanguage.ZhCn) => "Windows 11 任务栏小组件与新闻组件包。",
+            ("microsoft.copilot", AppLanguage.En) => "Pre-installed Microsoft Copilot AI assistant app.",
+            ("microsoft.copilot", AppLanguage.ZhCn) => "预装的 Microsoft Copilot AI 助手应用。",
+            _ => null
+        };
+        if (translated is not null) return translated;
+        if (isProtected)
+        {
+            return _current == AppLanguage.En
+                ? "Protected Windows core system package."
+                : "受保护的 Windows 核心系统组件包。";
+        }
+        return _current == AppLanguage.En
+            ? "Installed Microsoft Store / UWP app."
+            : "已安装的 Microsoft Store / UWP 应用。";
+    }
+
+    public static string TranslateTaskDesc(string taskName, string viFallback)
+    {
+        if (_current == AppLanguage.Vi) return viFallback;
+        return (taskName.Trim(), _current) switch
+        {
+            ("Microsoft Compatibility Appraiser", AppLanguage.En) => "Scans installed apps and sends compatibility/telemetry data to Microsoft.",
+            ("Microsoft Compatibility Appraiser", AppLanguage.ZhCn) => "扫描已安装应用并向微软发送兼容性与遥测数据。",
+            ("ProgramDataUpdater", AppLanguage.En) => "Collects application telemetry metadata from ProgramData.",
+            ("ProgramDataUpdater", AppLanguage.ZhCn) => "收集 ProgramData 中的应用遥测元数据。",
+            ("StartupAppTask", AppLanguage.En) => "Scans startup apps to send telemetry reports to Microsoft.",
+            ("StartupAppTask", AppLanguage.ZhCn) => "扫描开机启动项并向微软发送遥测报告。",
+            ("Consolidator", AppLanguage.En) => "Aggregates Customer Experience Improvement Program (CEIP) data.",
+            ("Consolidator", AppLanguage.ZhCn) => "汇总客户体验改善计划 (CEIP) 数据。",
+            ("UsbCeip", AppLanguage.En) => "Collects USB device statistics and sends them to Microsoft.",
+            ("UsbCeip", AppLanguage.ZhCn) => "收集 USB 设备统计信息并发送至微软。",
+            ("Proxy", AppLanguage.En) => "Uploads SQM/telemetry data generated after Autochk runs.",
+            ("Proxy", AppLanguage.ZhCn) => "上传 Autochk 运行后产生的 SQM/遥测数据。",
+            ("Microsoft-Windows-DiskDiagnosticDataCollector", AppLanguage.En) => "Sends disk diagnostic and S.M.A.R.T. reports to Microsoft.",
+            ("Microsoft-Windows-DiskDiagnosticDataCollector", AppLanguage.ZhCn) => "向微软发送磁盘诊断与 S.M.A.R.T. 报告。",
+            ("DmClient", AppLanguage.En) => "Periodically collects Windows SIUF/Feedback data.",
+            ("DmClient", AppLanguage.ZhCn) => "定期收集 Windows SIUF/反馈数据。",
+            ("DmClientOnScenarioDownload", AppLanguage.En) => "Downloads Microsoft feedback survey scenarios.",
+            ("DmClientOnScenarioDownload", AppLanguage.ZhCn) => "下载微软反馈调查任务脚本。",
+            ("QueueReporting", AppLanguage.En) => "Periodically uploads Windows crash and error reports to Microsoft.",
+            ("QueueReporting", AppLanguage.ZhCn) => "定期将系统崩溃与错误报告上传至微软。",
+            ("MapsToastTask", AppLanguage.En) => "Shows notifications for Windows Maps updates.",
+            ("MapsToastTask", AppLanguage.ZhCn) => "显示 Windows 地图更新提示通知。",
+            ("MapsUpdateTask", AppLanguage.En) => "Automatically downloads offline map updates even when unused.",
+            ("MapsUpdateTask", AppLanguage.ZhCn) => "即使未使用地图也自动在后台下载离线地图更新。",
+            ("AnalyzeSystem", AppLanguage.En) => "Runs background power efficiency diagnostics (uses minor idle CPU).",
+            ("AnalyzeSystem", AppLanguage.ZhCn) => "在后台运行电源效率诊断（空闲时会占用少量 CPU）。",
+            ("FamilySafetyMonitor", AppLanguage.En) => "Monitors Microsoft Family parental control settings.",
+            ("FamilySafetyMonitor", AppLanguage.ZhCn) => "监控 Microsoft Family 家长控制功能状态。",
+            _ => viFallback
+        };
+    }
+
+    public static string TranslateOemToolDesc(string wingetId, string viFallback)
+    {
+        if (_current == AppLanguage.Vi) return viFallback;
+        return (wingetId.Trim().ToLowerInvariant(), _current) switch
+        {
+            ("bartoszcichecki.lenovolegiontoolkit", AppLanguage.En) => "Full Lenovo Vantage replacement: keyboard RGB, custom power modes, MUX Switch, and fan curves.",
+            ("bartoszcichecki.lenovolegiontoolkit", AppLanguage.ZhCn) => "完全替代 Lenovo Vantage：键盘 RGB、自定义电源模式、独显直连与风扇曲线。",
+            ("seerge.g-helper", AppLanguage.En) => "Full Armoury Crate replacement: fan curves, undervolting, AniMe Matrix, RGB, and GPU Ultimate mode.",
+            ("seerge.g-helper", AppLanguage.ZhCn) => "完全替代奥创 Armoury Crate：风扇曲线、降压、光显矩阵、RGB 与独显直连。",
+            ("rem0o.fancontrol", AppLanguage.En) => "Fine-grained CPU/GPU sensor fan curves for supported PCs and laptops.",
+            ("rem0o.fancontrol", AppLanguage.ZhCn) => "基于 CPU/GPU 温度传感器自定义风扇曲线（适用于支持的台式机与笔记本）。",
+            ("emoacht.monitorian", AppLanguage.En) => "Quickly adjust external monitor brightness (DDC/CI) from the system tray.",
+            ("emoacht.monitorian", AppLanguage.ZhCn) => "在系统托盘快速调节多台外接显示器亮度 (DDC/CI)。",
+            ("xanderfrangos.twinkletray", AppLanguage.En) => "Windows 11 brightness slider for external monitors with hotkey support.",
+            ("xanderfrangos.twinkletray", AppLanguage.ZhCn) => "Windows 11 风格外接显示器亮度滑块，支持快捷键。",
+            _ => viFallback
+        };
+    }
+
+    public static string TranslateHardwareMessage(string? msg)
+    {
+        if (string.IsNullOrWhiteSpace(msg) || _current == AppLanguage.Vi)
+        {
+            return msg ?? string.Empty;
+        }
+        if (msg == "Thiết bị không phải Lenovo Legion/LOQ.")
+        {
+            return _current == AppLanguage.En
+                ? "This device is not a Lenovo Legion/LOQ laptop."
+                : "当前设备不是联想 Legion/LOQ 笔记本。";
+        }
+        if (msg.Contains("EnergyDrv", StringComparison.OrdinalIgnoreCase))
+        {
+            return _current == AppLanguage.En
+                ? "EnergyDrv or LENOVO_GAMEZONE_DATA not found (requires Administrator privileges & Lenovo driver)."
+                : "未检测到 EnergyDrv 或 LENOVO_GAMEZONE_DATA（需要管理员权限及联想官方驱动）。";
+        }
+        if (msg == "Thiết bị không phải ASUS ROG/TUF.")
+        {
+            return _current == AppLanguage.En
+                ? "This device is not an ASUS ROG/TUF laptop."
+                : "当前设备不是华硕 ROG/TUF 笔记本。";
+        }
+        if (msg.Contains("ATKACPI", StringComparison.OrdinalIgnoreCase))
+        {
+            return _current == AppLanguage.En
+                ? "Cannot open \\\\.\\ATKACPI (requires ASUS System Control Interface v3 & Administrator privileges)."
+                : "无法打开 \\\\.\\ATKACPI（需要安装 ASUS System Control Interface v3 并以管理员身份运行）。";
+        }
+        return msg;
     }
 }

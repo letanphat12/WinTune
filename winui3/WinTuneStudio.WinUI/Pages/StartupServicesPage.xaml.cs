@@ -67,6 +67,7 @@ public sealed class TaskRowVm
     public string RiskLabel { get; }
     public SolidColorBrush RiskBg { get; }
     public SolidColorBrush RiskFg { get; }
+    public string DescriptionDisplay { get; }
     public string OnLabel { get; }
     public string OffLabel { get; }
 
@@ -74,6 +75,7 @@ public sealed class TaskRowVm
     {
         Item = item;
         (RiskLabel, RiskBg, RiskFg) = UiHelpers.GetRiskStyle(item.RiskLevel);
+        DescriptionDisplay = Loc.TranslateTaskDesc(item.TaskName, item.Description);
         OnLabel = Loc.T("on");
         OffLabel = Loc.T("off");
     }

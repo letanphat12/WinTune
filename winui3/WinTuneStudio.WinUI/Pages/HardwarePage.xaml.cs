@@ -14,11 +14,13 @@ namespace WinTuneStudio.WinUI.Pages;
 public sealed class OemToolRowVm
 {
     public OemToolEntry Entry { get; }
+    public string DescriptionDisplay { get; }
     public string InstallLabel { get; }
 
     public OemToolRowVm(OemToolEntry entry)
     {
         Entry = entry;
+        DescriptionDisplay = Loc.TranslateOemToolDesc(entry.WingetId, entry.Description);
         InstallLabel = Loc.T("hw_install_btn");
     }
 }
@@ -183,8 +185,8 @@ public sealed partial class HardwarePage : Page
             LenovoOverdriveToggle.IsEnabled = lenovo.OverdriveSupported;
             LenovoOverdriveToggle.IsOn = lenovo.OverdriveEnabled == true;
             LenovoStatusText.Text = (!lenovo.BatterySupported && !lenovo.GamezoneSupported)
-                ? (string.IsNullOrWhiteSpace(lenovo.Message) ? Loc.T("hw_not_supported") : lenovo.Message)
-                : (lenovo.Message ?? string.Empty);
+                ? (string.IsNullOrWhiteSpace(lenovo.Message) ? Loc.T("hw_not_supported") : Loc.TranslateHardwareMessage(lenovo.Message))
+                : Loc.TranslateHardwareMessage(lenovo.Message);
 
             // ASUS
             var asus = _status.Asus;
@@ -210,8 +212,8 @@ public sealed partial class HardwarePage : Page
             AsusOverdriveToggle.IsOn = asus.OverdriveEnabled == true;
 
             AsusStatusText.Text = !asus.AcpiSupported
-                ? (string.IsNullOrWhiteSpace(asus.Message) ? Loc.T("hw_not_supported") : asus.Message)
-                : (asus.Message ?? string.Empty);
+                ? (string.IsNullOrWhiteSpace(asus.Message) ? Loc.T("hw_not_supported") : Loc.TranslateHardwareMessage(asus.Message))
+                : Loc.TranslateHardwareMessage(asus.Message);
 
             // Recommended OEM tools
             ToolsItemsControl.ItemsSource = _status.RecommendedTools

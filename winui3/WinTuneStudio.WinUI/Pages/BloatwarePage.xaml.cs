@@ -21,6 +21,7 @@ public sealed class BloatwareRowVm
     public string ProtectedLabel { get; }
     public string UninstallLabel { get; }
     public string VersionDisplay { get; }
+    public string DescriptionDisplay { get; }
     public bool CanUninstall => !Item.IsProtected;
 
     public BloatwareRowVm(AppxPackageItem item)
@@ -30,6 +31,7 @@ public sealed class BloatwareRowVm
         ProtectedLabel = Loc.T("protected_whitelist");
         UninstallLabel = Loc.T("bw_uninstall");
         VersionDisplay = string.IsNullOrWhiteSpace(item.Version) ? string.Empty : $"v{item.Version}";
+        DescriptionDisplay = Loc.TranslateAppxDesc(item.Name, item.IsProtected, item.Description);
     }
 }
 

@@ -145,7 +145,7 @@
                                                 <TextBlock Text="{x:Bind RiskLabel}" Foreground="{x:Bind RiskFg}" FontSize="11" FontWeight="SemiBold" />
                                             </Border>
                                         </StackPanel>
-                                        <TextBlock Text="{x:Bind Item.Description}" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{x:Bind DescriptionDisplay}" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
                                         <TextBlock Text="{x:Bind Item.Id}" FontSize="11" Foreground="{ThemeResource MutedTextBrush}" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
 
