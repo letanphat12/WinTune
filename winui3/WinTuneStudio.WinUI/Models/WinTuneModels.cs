@@ -303,6 +303,9 @@ public sealed class TweakItem
     [JsonPropertyName("id")]
     public string Id { get; set; } = string.Empty;
 
+    [JsonPropertyName("category")]
+    public string Category { get; set; } = "Performance";
+
     [JsonPropertyName("name")]
     public string Name { get; set; } = string.Empty;
 
@@ -494,4 +497,201 @@ public sealed class AppPathsDto
 
     [JsonPropertyName("audit_ledger_path")]
     public string AuditLedgerPath { get; set; } = string.Empty;
+}
+
+// --- v1.1 DTOs ---
+
+public sealed class AppxPackageItem
+{
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = string.Empty;
+
+    [JsonPropertyName("package_full_name")]
+    public string PackageFullName { get; set; } = string.Empty;
+
+    [JsonPropertyName("display_name")]
+    public string DisplayName { get; set; } = string.Empty;
+
+    [JsonPropertyName("version")]
+    public string Version { get; set; } = string.Empty;
+
+    [JsonPropertyName("publisher")]
+    public string Publisher { get; set; } = string.Empty;
+
+    [JsonPropertyName("risk_level")]
+    public string RiskLevel { get; set; } = "Moderate";
+
+    [JsonPropertyName("is_protected")]
+    public bool IsProtected { get; set; }
+
+    [JsonPropertyName("is_curated_bloat")]
+    public bool IsCuratedBloat { get; set; }
+
+    [JsonPropertyName("description")]
+    public string Description { get; set; } = string.Empty;
+}
+
+public sealed class ScheduledTaskItem
+{
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = string.Empty;
+
+    [JsonPropertyName("task_path")]
+    public string TaskPath { get; set; } = string.Empty;
+
+    [JsonPropertyName("task_name")]
+    public string TaskName { get; set; } = string.Empty;
+
+    [JsonPropertyName("display_name")]
+    public string DisplayName { get; set; } = string.Empty;
+
+    [JsonPropertyName("state")]
+    public string State { get; set; } = string.Empty;
+
+    [JsonPropertyName("enabled")]
+    public bool Enabled { get; set; }
+
+    [JsonPropertyName("risk_level")]
+    public string RiskLevel { get; set; } = "Safe";
+
+    [JsonPropertyName("description")]
+    public string Description { get; set; } = string.Empty;
+}
+
+public sealed class SystemSpecs
+{
+    [JsonPropertyName("manufacturer")]
+    public string Manufacturer { get; set; } = string.Empty;
+
+    [JsonPropertyName("model")]
+    public string Model { get; set; } = string.Empty;
+
+    [JsonPropertyName("bios_version")]
+    public string BiosVersion { get; set; } = string.Empty;
+
+    [JsonPropertyName("os_name")]
+    public string OsName { get; set; } = string.Empty;
+
+    [JsonPropertyName("os_build")]
+    public string OsBuild { get; set; } = string.Empty;
+
+    [JsonPropertyName("cpu_name")]
+    public string CpuName { get; set; } = string.Empty;
+
+    [JsonPropertyName("gpu_names")]
+    public List<string> GpuNames { get; set; } = new();
+
+    [JsonPropertyName("total_ram_gb")]
+    public double TotalRamGb { get; set; }
+
+    [JsonPropertyName("detected_oem")]
+    public string DetectedOem { get; set; } = "Other";
+}
+
+public sealed class DisplayRefreshInfo
+{
+    [JsonPropertyName("width")]
+    public uint Width { get; set; }
+
+    [JsonPropertyName("height")]
+    public uint Height { get; set; }
+
+    [JsonPropertyName("current_hz")]
+    public uint CurrentHz { get; set; }
+
+    [JsonPropertyName("supported_hz")]
+    public List<uint> SupportedHz { get; set; } = new();
+}
+
+public sealed class LenovoStatus
+{
+    [JsonPropertyName("battery_supported")]
+    public bool BatterySupported { get; set; }
+
+    [JsonPropertyName("battery_mode")]
+    public string? BatteryMode { get; set; }
+
+    [JsonPropertyName("gamezone_supported")]
+    public bool GamezoneSupported { get; set; }
+
+    [JsonPropertyName("thermal_mode")]
+    public string? ThermalMode { get; set; }
+
+    [JsonPropertyName("overdrive_supported")]
+    public bool OverdriveSupported { get; set; }
+
+    [JsonPropertyName("overdrive_enabled")]
+    public bool? OverdriveEnabled { get; set; }
+
+    [JsonPropertyName("message")]
+    public string? Message { get; set; }
+}
+
+public sealed class AsusStatus
+{
+    [JsonPropertyName("acpi_supported")]
+    public bool AcpiSupported { get; set; }
+
+    [JsonPropertyName("battery_limit_supported")]
+    public bool BatteryLimitSupported { get; set; }
+
+    [JsonPropertyName("battery_limit_pct")]
+    public uint? BatteryLimitPct { get; set; }
+
+    [JsonPropertyName("performance_supported")]
+    public bool PerformanceSupported { get; set; }
+
+    [JsonPropertyName("performance_mode")]
+    public string? PerformanceMode { get; set; }
+
+    [JsonPropertyName("gpu_eco_supported")]
+    public bool GpuEcoSupported { get; set; }
+
+    [JsonPropertyName("gpu_eco_enabled")]
+    public bool? GpuEcoEnabled { get; set; }
+
+    [JsonPropertyName("overdrive_supported")]
+    public bool OverdriveSupported { get; set; }
+
+    [JsonPropertyName("overdrive_enabled")]
+    public bool? OverdriveEnabled { get; set; }
+
+    [JsonPropertyName("message")]
+    public string? Message { get; set; }
+}
+
+public sealed class OemToolEntry
+{
+    [JsonPropertyName("winget_id")]
+    public string WingetId { get; set; } = string.Empty;
+
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = string.Empty;
+
+    [JsonPropertyName("oem")]
+    public string Oem { get; set; } = "Other";
+
+    [JsonPropertyName("description")]
+    public string Description { get; set; } = string.Empty;
+
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = string.Empty;
+}
+
+public sealed class OemHardwareStatus
+{
+    [JsonPropertyName("specs")]
+    public SystemSpecs Specs { get; set; } = new();
+
+    [JsonPropertyName("display")]
+    public DisplayRefreshInfo? Display { get; set; }
+
+    [JsonPropertyName("lenovo")]
+    public LenovoStatus Lenovo { get; set; } = new();
+
+    [JsonPropertyName("asus")]
+    public AsusStatus Asus { get; set; } = new();
+
+    [JsonPropertyName("recommended_tools")]
+    public List<OemToolEntry> RecommendedTools { get; set; } = new();
 }

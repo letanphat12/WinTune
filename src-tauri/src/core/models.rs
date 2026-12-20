@@ -20,7 +20,7 @@ impl RiskLevel {
     }
 }
 
-/// The 6 functional modules of the app.
+/// The functional modules of the app.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ModuleId {
     Dashboard,
@@ -29,6 +29,8 @@ pub enum ModuleId {
     Cleaner,
     Tweaks,
     Safety,
+    Bloatware,
+    Hardware,
 }
 
 /// Action type recorded in the audit ledger.
@@ -42,6 +44,9 @@ pub enum ActionType {
     FileDelete,
     MemoryTrim,
     RestorePoint,
+    ScheduledTaskToggle,
+    AppxRemove,
+    HardwareControl,
 }
 
 /// Summary of one operation (scan, clean, batch tweak, ...).
@@ -113,6 +118,12 @@ pub enum CoreError {
 
     #[error("logging error: {0}")]
     Logging(String),
+
+    #[error("protected target: {0}")]
+    ProtectedTarget(String),
+
+    #[error("system error: {0}")]
+    System(String),
 }
 
 #[cfg(test)]

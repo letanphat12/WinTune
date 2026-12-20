@@ -391,7 +391,7 @@ fn t05_apply_preset_windows_default_resets_everything() {
     assert_eq!(power.active_guid(), GUID_BALANCED);
 
     let items = list_tweaks(&reg);
-    assert_eq!(items.len(), 7, "expected exactly 7 tweaks");
+    assert_eq!(items.len(), 21, "expected exactly 21 tweaks");
     for t in &items {
         assert!(!t.applied, "tweak {:?} still applied after WindowsDefault", t.id);
     }

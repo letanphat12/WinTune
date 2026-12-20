@@ -5,7 +5,7 @@ winui3/.nuget/
 winui3/**/bin/
 winui3/**/obj/
 winui3/**/.vs/
-WinTune-v1.0/
+WinTune-v*/
 *.zip
 *.log
 *.user

@@ -55,6 +55,16 @@
                         <FontIcon Glyph="&#xE90F;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <NavigationViewItem x:Name="NavBloatware" Content="Gỡ Bloatware" Tag="Bloatware">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE71D;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="NavHardware" Content="Laptop &amp; OEM" Tag="Hardware">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE7F8;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
                 <NavigationViewItem x:Name="NavSafety" Content="Trung tâm An toàn" Tag="Safety">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xEA18;" />

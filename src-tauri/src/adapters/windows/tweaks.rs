@@ -104,13 +104,19 @@ pub fn parse_reg_query_output(stdout: &str, value_name: &str) -> RegValueData {
 
 impl RegistryValueProvider for WindowsRegistryValueProvider {
     fn read_value(&self, hive_key: &str, value_name: &str) -> Result<RegValueData, CoreError> {
-        let out = run_reg(&["query", hive_key, "/v", value_name])?;
+        let is_default = value_name.is_empty() || value_name.eq_ignore_ascii_case("(Default)");
+        let out = if is_default {
+            run_reg(&["query", hive_key, "/ve"])?
+        } else {
+            run_reg(&["query", hive_key, "/v", value_name])?
+        };
         if !out.status.success() {
             return Ok(RegValueData::Absent);
         }
+        let query_name = if is_default { "(Default)" } else { value_name };
         Ok(parse_reg_query_output(
             &String::from_utf8_lossy(&out.stdout),
-            value_name,
+            query_name,
         ))
     }
 
@@ -120,9 +126,14 @@ impl RegistryValueProvider for WindowsRegistryValueProvider {
         value_name: &str,
         value: &RegValueData,
     ) -> Result<(), CoreError> {
+        let is_default = value_name.is_empty() || value_name.eq_ignore_ascii_case("(Default)");
         match value {
             RegValueData::Absent => {
-                let out = run_reg(&["delete", hive_key, "/v", value_name, "/f"])?;
+                let out = if is_default {
+                    run_reg(&["delete", hive_key, "/ve", "/f"])?
+                } else {
+                    run_reg(&["delete", hive_key, "/v", value_name, "/f"])?
+                };
                 if out.status.success()
                     || self.read_value(hive_key, value_name)? == RegValueData::Absent
                 {
@@ -133,9 +144,13 @@ impl RegistryValueProvider for WindowsRegistryValueProvider {
             }
             RegValueData::Dword(v) => {
                 let data = v.to_string();
-                let out = run_reg(&[
-                    "add", hive_key, "/v", value_name, "/t", "REG_DWORD", "/d", &data, "/f",
-                ])?;
+                let out = if is_default {
+                    run_reg(&["add", hive_key, "/ve", "/t", "REG_DWORD", "/d", &data, "/f"])?
+                } else {
+                    run_reg(&[
+                        "add", hive_key, "/v", value_name, "/t", "REG_DWORD", "/d", &data, "/f",
+                    ])?
+                };
                 if out.status.success() {
                     Ok(())
                 } else {
@@ -143,9 +158,13 @@ impl RegistryValueProvider for WindowsRegistryValueProvider {
                 }
             }
             RegValueData::String(s) => {
-                let out = run_reg(&[
-                    "add", hive_key, "/v", value_name, "/t", "REG_SZ", "/d", s, "/f",
-                ])?;
+                let out = if is_default {
+                    run_reg(&["add", hive_key, "/ve", "/t", "REG_SZ", "/d", s, "/f"])?
+                } else {
+                    run_reg(&[
+                        "add", hive_key, "/v", value_name, "/t", "REG_SZ", "/d", s, "/f",
+                    ])?
+                };
                 if out.status.success() {
                     Ok(())
                 } else {
@@ -161,19 +180,46 @@ impl RegistryValueProvider for WindowsRegistryValueProvider {
 // ---------------------------------------------------------------------------
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum TweakCategory {
+    Performance,
+    Privacy,
+    UxExplorer,
+    PowerGpu,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum TweakId {
+    // Performance (5)
     MenuShowDelay,
-    DisableTransparency,
     ReduceAnimations,
     DisableBackgroundApps,
     DisableGameDvr,
     EnableHags,
+    // Privacy (7)
     DisableNvidiaTelemetry,
+    DisableWindowsTelemetry,
+    DisableAdvertisingId,
+    DisableActivityHistory,
+    DisableBingStartSearch,
+    DisableWindowsTips,
+    DisableWidgets,
+    // UX & Explorer (6)
+    DisableTransparency,
+    ShowFileExtensions,
+    ShowHiddenFiles,
+    ExplorerOpenThisPc,
+    ClassicContextMenu,
+    DisableLockScreenAds,
+    // Power & GPU (3)
+    DisableHibernate,
+    DisableUsbSelectiveSuspend,
+    DisableAmdUlps,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TweakItem {
     pub id: TweakId,
+    pub category: TweakCategory,
     pub name: String,
     pub description: String,
     pub risk_level: RiskLevel,
@@ -223,6 +269,7 @@ impl TweakPreset {
 enum Val {
     Sz(&'static str),
     Dw(u32),
+    Absent,
 }
 
 impl Val {
@@ -230,11 +277,13 @@ impl Val {
         match self {
             Val::Sz(s) => RegValueData::String(s.to_string()),
             Val::Dw(v) => RegValueData::Dword(v),
+            Val::Absent => RegValueData::Absent,
         }
     }
 }
 
 struct Spec {
+    category: TweakCategory,
     name: &'static str,
     description: &'static str,
     key: &'static str,
@@ -247,19 +296,39 @@ struct Spec {
 }
 
 impl TweakId {
-    pub const ALL: [TweakId; 7] = [
+    pub const ALL: [TweakId; 21] = [
+        // Performance
         TweakId::MenuShowDelay,
-        TweakId::DisableTransparency,
         TweakId::ReduceAnimations,
         TweakId::DisableBackgroundApps,
         TweakId::DisableGameDvr,
         TweakId::EnableHags,
+        // Privacy
         TweakId::DisableNvidiaTelemetry,
+        TweakId::DisableWindowsTelemetry,
+        TweakId::DisableAdvertisingId,
+        TweakId::DisableActivityHistory,
+        TweakId::DisableBingStartSearch,
+        TweakId::DisableWindowsTips,
+        TweakId::DisableWidgets,
+        // UX & Explorer
+        TweakId::DisableTransparency,
+        TweakId::ShowFileExtensions,
+        TweakId::ShowHiddenFiles,
+        TweakId::ExplorerOpenThisPc,
+        TweakId::ClassicContextMenu,
+        TweakId::DisableLockScreenAds,
+        // Power & GPU
+        TweakId::DisableHibernate,
+        TweakId::DisableUsbSelectiveSuspend,
+        TweakId::DisableAmdUlps,
     ];
 
     fn spec(self) -> Spec {
         match self {
+            // --- Performance ---
             TweakId::MenuShowDelay => Spec {
+                category: TweakCategory::Performance,
                 name: "Tăng tốc độ mở Menu",
                 description: "Giảm độ trễ hiển thị menu ngữ cảnh từ 400ms xuống 80ms.",
                 key: r"HKCU\Control Panel\Desktop",
@@ -270,18 +339,8 @@ impl TweakId {
                 admin: false,
                 reboot: false,
             },
-            TweakId::DisableTransparency => Spec {
-                name: "Tắt hiệu ứng trong suốt (Transparency)",
-                description: "Giảm tải GPU tích hợp và tăng độ phản hồi cửa sổ Windows.",
-                key: r"HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
-                value_name: "EnableTransparency",
-                on: Val::Dw(0),
-                off: Val::Dw(1),
-                risk: RiskLevel::Safe,
-                admin: false,
-                reboot: false,
-            },
             TweakId::ReduceAnimations => Spec {
+                category: TweakCategory::Performance,
                 name: "Giảm hiệu ứng hoạt ảnh thừa",
                 description: "Chuyển VisualFXSetting sang chế độ ưu tiên hiệu năng (Best Performance).",
                 key: r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects",
@@ -293,6 +352,7 @@ impl TweakId {
                 reboot: false,
             },
             TweakId::DisableBackgroundApps => Spec {
+                category: TweakCategory::Performance,
                 name: "Tắt ứng dụng chạy nền không cần thiết",
                 description: "Hạn chế app UWP chạy ngầm tiêu tốn RAM và pin laptop.",
                 key: r"HKCU\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications",
@@ -304,6 +364,7 @@ impl TweakId {
                 reboot: false,
             },
             TweakId::DisableGameDvr => Spec {
+                category: TweakCategory::Performance,
                 name: "Tắt Game DVR / Quay nền",
                 description: "Tránh tụt FPS và giảm chiếm dụng bộ nhớ đệm video khi chơi game.",
                 key: r"HKCU\System\GameConfigStore",
@@ -315,6 +376,7 @@ impl TweakId {
                 reboot: false,
             },
             TweakId::EnableHags => Spec {
+                category: TweakCategory::Performance,
                 name: "Bật Hardware-Accelerated GPU Scheduling (HAGS)",
                 description: "Giảm độ trễ hàng đợi GPU (cần quyền Admin, driver hỗ trợ và khởi động lại).",
                 key: r"HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers",
@@ -325,7 +387,9 @@ impl TweakId {
                 admin: true,
                 reboot: true,
             },
+            // --- Privacy ---
             TweakId::DisableNvidiaTelemetry => Spec {
+                category: TweakCategory::Privacy,
                 name: "Tắt NVIDIA Telemetry",
                 description: "Tắt gửi dữ liệu chẩn đoán NVIDIA Control Panel (chỉ áp dụng máy có GPU NVIDIA, cần quyền Admin).",
                 key: r"HKLM\SOFTWARE\NVIDIA Corporation\NvControlPanel2\Client",
@@ -336,11 +400,197 @@ impl TweakId {
                 admin: true,
                 reboot: false,
             },
+            TweakId::DisableWindowsTelemetry => Spec {
+                category: TweakCategory::Privacy,
+                name: "Tắt Windows Diagnostic Telemetry",
+                description: "Đặt AllowTelemetry = 0 để hạn chế Windows gửi dữ liệu chẩn đoán nền.",
+                key: r"HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection",
+                value_name: "AllowTelemetry",
+                on: Val::Dw(0),
+                off: Val::Absent,
+                risk: RiskLevel::Safe,
+                admin: true,
+                reboot: true,
+            },
+            TweakId::DisableAdvertisingId => Spec {
+                category: TweakCategory::Privacy,
+                name: "Tắt Advertising ID",
+                description: "Chặn ứng dụng dùng ID quảng cáo theo dõi hành vi trên Windows.",
+                key: r"HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\AdvertisingInfo",
+                value_name: "Enabled",
+                on: Val::Dw(0),
+                off: Val::Dw(1),
+                risk: RiskLevel::Safe,
+                admin: false,
+                reboot: false,
+            },
+            TweakId::DisableActivityHistory => Spec {
+                category: TweakCategory::Privacy,
+                name: "Tắt Activity History (Timeline)",
+                description: "Ngừng thu thập và đồng bộ lịch sử hoạt động ứng dụng/file lên Microsoft.",
+                key: r"HKLM\SOFTWARE\Policies\Microsoft\Windows\System",
+                value_name: "EnableActivityFeed",
+                on: Val::Dw(0),
+                off: Val::Absent,
+                risk: RiskLevel::Safe,
+                admin: true,
+                reboot: false,
+            },
+            TweakId::DisableBingStartSearch => Spec {
+                category: TweakCategory::Privacy,
+                name: "Tắt gợi ý tìm kiếm web Bing trong Start",
+                description: "Giúp thanh tìm kiếm Start/Windows Search nhanh hơn và chỉ tìm file cục bộ.",
+                key: r"HKCU\SOFTWARE\Policies\Microsoft\Windows\Explorer",
+                value_name: "DisableSearchBoxSuggestions",
+                on: Val::Dw(1),
+                off: Val::Absent,
+                risk: RiskLevel::Safe,
+                admin: false,
+                reboot: false,
+            },
+            TweakId::DisableWindowsTips => Spec {
+                category: TweakCategory::Privacy,
+                name: "Tắt mẹo & gợi ý quảng cáo Windows",
+                description: "Tắt SubscribedContent-338389Enabled để ngừng hiện thông báo gợi ý cài app.",
+                key: r"HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager",
+                value_name: "SubscribedContent-338389Enabled",
+                on: Val::Dw(0),
+                off: Val::Dw(1),
+                risk: RiskLevel::Safe,
+                admin: false,
+                reboot: false,
+            },
+            TweakId::DisableWidgets => Spec {
+                category: TweakCategory::Privacy,
+                name: "Tắt Widgets trên Taskbar",
+                description: "Ẩn biểu tượng Widgets và ngăn WebView2 của bảng tin MSN chạy nền.",
+                key: r"HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced",
+                value_name: "TaskbarDa",
+                on: Val::Dw(0),
+                off: Val::Dw(1),
+                risk: RiskLevel::Safe,
+                admin: false,
+                reboot: false,
+            },
+            // --- UX & Explorer ---
+            TweakId::DisableTransparency => Spec {
+                category: TweakCategory::UxExplorer,
+                name: "Tắt hiệu ứng trong suốt (Transparency)",
+                description: "Giảm tải GPU tích hợp và tăng độ phản hồi cửa sổ Windows.",
+                key: r"HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
+                value_name: "EnableTransparency",
+                on: Val::Dw(0),
+                off: Val::Dw(1),
+                risk: RiskLevel::Safe,
+                admin: false,
+                reboot: false,
+            },
+            TweakId::ShowFileExtensions => Spec {
+                category: TweakCategory::UxExplorer,
+                name: "Luôn hiện đuôi mở rộng tệp",
+                description: "Hiển thị .exe, .bat, .pdf đầy đủ giúp tránh nhầm tệp giả mạo.",
+                key: r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced",
+                value_name: "HideFileExt",
+                on: Val::Dw(0),
+                off: Val::Dw(1),
+                risk: RiskLevel::Safe,
+                admin: false,
+                reboot: false,
+            },
+            TweakId::ShowHiddenFiles => Spec {
+                category: TweakCategory::UxExplorer,
+                name: "Hiện tệp và thư mục ẩn",
+                description: "Hiển thị các thư mục hệ thống như AppData trong File Explorer.",
+                key: r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced",
+                value_name: "Hidden",
+                on: Val::Dw(1),
+                off: Val::Dw(2),
+                risk: RiskLevel::Safe,
+                admin: false,
+                reboot: false,
+            },
+            TweakId::ExplorerOpenThisPc => Spec {
+                category: TweakCategory::UxExplorer,
+                name: "Mở File Explorer thẳng vào This PC",
+                description: "Thay vì Home chậm với file gần đây, mở thẳng danh sách ổ đĩa.",
+                key: r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced",
+                value_name: "LaunchTo",
+                on: Val::Dw(1),
+                off: Val::Dw(2),
+                risk: RiskLevel::Safe,
+                admin: false,
+                reboot: false,
+            },
+            TweakId::ClassicContextMenu => Spec {
+                category: TweakCategory::UxExplorer,
+                name: "Bật menu chuột phải cổ điển (Windows 11)",
+                description: "Hiện đầy đủ menu chuột phải ngay lập tức mà không cần bấm Show more options.",
+                key: r"HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32",
+                value_name: "(Default)",
+                on: Val::Sz(""),
+                off: Val::Absent,
+                risk: RiskLevel::Safe,
+                admin: false,
+                reboot: true,
+            },
+            TweakId::DisableLockScreenAds => Spec {
+                category: TweakCategory::UxExplorer,
+                name: "Tắt gợi ý/quảng cáo màn hình khóa",
+                description: "Loại bỏ các dòng tips và quảng cáo phủ trên Windows Spotlight Lock Screen.",
+                key: r"HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager",
+                value_name: "RotatingLockScreenOverlayEnabled",
+                on: Val::Dw(0),
+                off: Val::Dw(1),
+                risk: RiskLevel::Safe,
+                admin: false,
+                reboot: false,
+            },
+            // --- Power & GPU ---
+            TweakId::DisableHibernate => Spec {
+                category: TweakCategory::PowerGpu,
+                name: "Tắt Ngủ đông (Hibernate & hiberfil.sys)",
+                description: "Giải phóng vài GB dung lượng ổ C (phù hợp máy dùng SSD chỉ dùng Sleep/Shutdown).",
+                key: r"HKLM\SYSTEM\CurrentControlSet\Control\Power",
+                value_name: "HibernateEnabled",
+                on: Val::Dw(0),
+                off: Val::Dw(1),
+                risk: RiskLevel::Moderate,
+                admin: true,
+                reboot: false,
+            },
+            TweakId::DisableUsbSelectiveSuspend => Spec {
+                category: TweakCategory::PowerGpu,
+                name: "Tắt USB Selective Suspend",
+                description: "Ngăn Windows tự ngắt nguồn cổng USB (sửa lỗi rớt chuột/tai nghe/tay cầm không dây).",
+                key: r"HKLM\SYSTEM\CurrentControlSet\Services\USB",
+                value_name: "DisableSelectiveSuspend",
+                on: Val::Dw(1),
+                off: Val::Absent,
+                risk: RiskLevel::Moderate,
+                admin: true,
+                reboot: true,
+            },
+            TweakId::DisableAmdUlps => Spec {
+                category: TweakCategory::PowerGpu,
+                name: "Tắt AMD ULPS (Ultra Low Power State)",
+                description: "Giảm giật/khựng khi đánh thức GPU AMD rời trên laptop (cần quyền Admin & khởi động lại).",
+                key: r"HKLM\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0000",
+                value_name: "EnableUlps",
+                on: Val::Dw(0),
+                off: Val::Dw(1),
+                risk: RiskLevel::Advanced,
+                admin: true,
+                reboot: true,
+            },
         }
     }
 
     pub fn risk_level(self) -> RiskLevel {
         self.spec().risk
+    }
+
+    pub fn category(self) -> TweakCategory {
+        self.spec().category
     }
 
     pub fn target_value(self, enable: bool) -> RegValueData {
@@ -383,6 +633,7 @@ pub fn list_tweaks(reg: &dyn RegistryValueProvider) -> Vec<TweakItem> {
                 .unwrap_or(false);
             TweakItem {
                 id,
+                category: s.category,
                 name: s.name.to_string(),
                 description: s.description.to_string(),
                 risk_level: s.risk,

@@ -15,8 +15,12 @@ use serde_json::{Map, Value};
 use tokio::runtime::{Builder as RuntimeBuilder, Runtime};
 use uuid::Uuid;
 
+use crate::adapters::windows::bloatware::{safe_remove_appx, AppxProvider, WindowsAppxProvider};
 use crate::adapters::windows::cleaner::{
     clean_junk, scan_junk, CategoryPaths, JunkCategoryId, JunkScanItem, SysinfoBrowserChecker,
+};
+use crate::adapters::windows::hardware::{
+    self as win_hw, AsusPerformanceMode, LenovoBatteryMode, LenovoThermalMode,
 };
 use crate::adapters::windows::memory::{
     AutoCleanConfig, MemoryOptimizerProvider, WindowsMemoryOptimizer,
@@ -27,6 +31,9 @@ use crate::adapters::windows::services::{
     WindowsServiceProvider,
 };
 use crate::adapters::windows::startup::{StartupProvider, WindowsStartupProvider};
+use crate::adapters::windows::tasks::{
+    curated_task, safe_set_task_enabled, ScheduledTaskProvider, WindowsScheduledTaskProvider,
+};
 use crate::adapters::windows::telemetry::TelemetryProvider;
 use crate::adapters::windows::tweaks::{
     self as win_tweaks, apply_preset, apply_tweak, GpuPreferenceMode, TweakId, TweakPreset,
@@ -633,6 +640,167 @@ fn dispatch_command(cmd: &str, args: &Map<String, Value>) -> Result<Value, Strin
         "get_app_paths" => {
             let dto = app_paths_dto(state);
             serde_json::to_value(dto).map_err(e2s)
+        }
+        // --- v1.1 Bloatware (AppX) ---
+        "list_appx_packages" => {
+            let res = run_blocking(rt, || {
+                WindowsAppxProvider::new().list_packages().map_err(e2s)
+            })?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "remove_appx_package" => {
+            let package_full_name: String = req_arg(args, "package_full_name", "packageFullName")?;
+            let name: String = req_arg(args, "name", "name")?;
+            let create_restore_point: bool =
+                opt_arg(args, "create_restore_point", "createRestorePoint", false)?;
+            let st = Arc::clone(state);
+            let res = run_blocking(rt, move || {
+                safe_remove_appx(&WindowsAppxProvider::new(), &package_full_name, &name)
+                    .map_err(e2s)?;
+                let session = st
+                    .safety
+                    .begin_session(format!("Bloatware: {name}"), create_restore_point)
+                    .map_err(e2s)?;
+                st.safety
+                    .record_action(
+                        session.session_id,
+                        NewAction {
+                            module: ModuleId::Bloatware,
+                            target: name.clone(),
+                            action_type: ActionType::AppxRemove,
+                            risk_level: RiskLevel::Moderate,
+                            description: format!("Gỡ ứng dụng cài sẵn: {name}"),
+                            before_value: Value::String(package_full_name),
+                            after_value: Value::String("Removed".to_string()),
+                            reg_backup_path: None,
+                        },
+                    )
+                    .map_err(e2s)
+            })?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        // --- v1.1 Scheduled Tasks ---
+        "list_scheduled_tasks" => {
+            let res = run_blocking(rt, || {
+                WindowsScheduledTaskProvider::new().list_tasks().map_err(e2s)
+            })?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "toggle_scheduled_task" => {
+            let task_path: String = req_arg(args, "task_path", "taskPath")?;
+            let task_name: String = req_arg(args, "task_name", "taskName")?;
+            let enabled: bool = req_arg(args, "enabled", "enabled")?;
+            let create_restore_point: bool =
+                opt_arg(args, "create_restore_point", "createRestorePoint", false)?;
+            let st = Arc::clone(state);
+            let res = run_blocking(rt, move || {
+                let risk_level = curated_task(&task_path, &task_name)
+                    .map(|c| c.risk_level)
+                    .unwrap_or(RiskLevel::Moderate);
+                safe_set_task_enabled(
+                    &WindowsScheduledTaskProvider::new(),
+                    &task_path,
+                    &task_name,
+                    enabled,
+                )
+                .map_err(e2s)?;
+                let session = st
+                    .safety
+                    .begin_session(format!("Tác vụ: {task_name}"), create_restore_point)
+                    .map_err(e2s)?;
+                st.safety
+                    .record_action(
+                        session.session_id,
+                        NewAction {
+                            module: ModuleId::StartupServices,
+                            target: format!("{task_path}{task_name}"),
+                            action_type: ActionType::ScheduledTaskToggle,
+                            risk_level,
+                            description: format!(
+                                "{} tác vụ lập lịch: {task_name}",
+                                if enabled { "Bật" } else { "Tắt" }
+                            ),
+                            before_value: serde_json::json!({
+                                "task_path": task_path,
+                                "task_name": task_name,
+                                "enabled": !enabled,
+                            }),
+                            after_value: serde_json::json!({
+                                "task_path": task_path,
+                                "task_name": task_name,
+                                "enabled": enabled,
+                            }),
+                            reg_backup_path: None,
+                        },
+                    )
+                    .map_err(e2s)
+            })?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        // --- v1.1 System Specs, Display Hz & OEM Hardware (Lenovo Legion / ASUS ROG/TUF) ---
+        "get_system_specs" => {
+            let res = run_blocking(rt, || Ok(win_hw::get_system_specs()))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "get_display_refresh_info" => {
+            let res = run_blocking(rt, || win_hw::get_display_refresh_info().map_err(e2s))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "set_display_refresh_rate" => {
+            let hz: u32 = req_arg(args, "hz", "hz")?;
+            let res = run_blocking(rt, move || win_hw::set_display_refresh_rate(hz).map_err(e2s))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "get_oem_hardware_status" => {
+            let res = run_blocking(rt, || Ok(win_hw::get_oem_hardware_status()))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "lenovo_set_battery_mode" => {
+            let mode: LenovoBatteryMode = req_arg(args, "mode", "mode")?;
+            let res =
+                run_blocking(rt, move || win_hw::lenovo_set_battery_mode(mode).map_err(e2s))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "lenovo_set_thermal_mode" => {
+            let mode: LenovoThermalMode = req_arg(args, "mode", "mode")?;
+            let res =
+                run_blocking(rt, move || win_hw::lenovo_set_thermal_mode(mode).map_err(e2s))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "lenovo_set_overdrive" => {
+            let enabled: bool = req_arg(args, "enabled", "enabled")?;
+            let res =
+                run_blocking(rt, move || win_hw::lenovo_set_overdrive(enabled).map_err(e2s))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "asus_set_battery_limit" => {
+            let limit: u32 = req_arg(args, "limit", "limit")?;
+            let res =
+                run_blocking(rt, move || win_hw::asus_set_battery_limit(limit).map_err(e2s))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "asus_set_performance_mode" => {
+            let mode: AsusPerformanceMode = req_arg(args, "mode", "mode")?;
+            let res = run_blocking(rt, move || {
+                win_hw::asus_set_performance_mode(mode).map_err(e2s)
+            })?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "asus_set_gpu_eco" => {
+            let enabled: bool = req_arg(args, "enabled", "enabled")?;
+            let res = run_blocking(rt, move || win_hw::asus_set_gpu_eco(enabled).map_err(e2s))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "asus_set_overdrive" => {
+            let enabled: bool = req_arg(args, "enabled", "enabled")?;
+            let res = run_blocking(rt, move || win_hw::asus_set_overdrive(enabled).map_err(e2s))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "install_oem_tool_winget" => {
+            let winget_id: String = req_arg(args, "winget_id", "wingetId")?;
+            let res =
+                run_blocking(rt, move || win_hw::install_oem_tool_winget(&winget_id).map_err(e2s))?;
+            serde_json::to_value(res).map_err(e2s)
         }
         other => Err(format!("unknown command: {other}")),
     }

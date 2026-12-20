@@ -122,7 +122,61 @@ public static class Loc
         ["nav_startup"] = ("Khởi động & Dịch vụ", "Startup & Services", "启动与服务"),
         ["nav_cleaner"] = ("Dọn rác & Cache", "Junk Cleaner", "垃圾清理"),
         ["nav_tweaks"] = ("Nguồn & Tinh chỉnh", "Power & Tweaks", "电源与调优"),
+        ["nav_bloatware"] = ("Gỡ Bloatware", "Bloatware Remover", "预装应用清理"),
+        ["nav_hardware"] = ("Laptop & OEM", "Laptop & OEM", "笔记本与硬件"),
         ["nav_safety"] = ("Trung tâm An toàn", "Safety Center", "安全中心"),
+
+        // v1.1 Dashboard Specs & First-Run Restore Point
+        ["dash_specs_title"] = ("Thông tin Phần cứng", "System Specifications", "系统硬件信息"),
+        ["dash_rp_banner_title"] = ("Khuyến nghị sao lưu trước khi tối ưu", "Backup Recommended Before First Tweak", "首次优化前建议创建还原点"),
+        ["dash_rp_banner_msg"] = ("Chưa có điểm khôi phục nào được tạo qua WinTune. Hãy tạo System Restore Point để luôn an toàn hoàn tác.", "No restore point has been created via WinTune yet. Create one now for safe recovery.", "尚未通过 WinTune 创建系统还原点。建议先创建还原点以便随时回滚。"),
+        ["dash_rp_create_now"] = ("Tạo Restore Point ngay", "Create Restore Point", "立即创建还原点"),
+
+        // v1.1 Scheduled Tasks Tab
+        ["ss_tab_tasks"] = ("Tác vụ nền (Tasks)", "Scheduled Tasks", "计划任务"),
+
+        // v1.1 Tweak Categories
+        ["tw_cat_all"] = ("Tất cả (21)", "All (21)", "全部 (21)"),
+        ["tw_cat_perf"] = ("Hiệu năng", "Performance", "性能优化"),
+        ["tw_cat_privacy"] = ("Quyền riêng tư", "Privacy", "隐私保护"),
+        ["tw_cat_ux"] = ("Win11 & Explorer", "Win11 & UX", "界面与体验"),
+        ["tw_cat_power"] = ("Nguồn & GPU", "Power & GPU", "电源与显卡"),
+
+        // v1.1 Bloatware Page
+        ["bw_title"] = ("Gỡ Bloatware (AppX / Store Apps)", "Bloatware Remover (AppX)", "预装应用清理 (AppX)"),
+        ["bw_subtitle"] = ("Gỡ chọn lọc các ứng dụng cài sẵn không cần thiết. Các gói cốt lõi Windows (Store, Terminal, Defender, WebView2...) được khóa bảo vệ.", "Selectively remove pre-installed apps. Core Windows packages (Store, Terminal, Defender, WebView2...) are protected.", "选择性卸载不需要的预装应用。商店、终端、Defender、WebView2 等核心组件受白名单保护。"),
+        ["bw_search_ph"] = ("Tìm tên ứng dụng hoặc gói AppX...", "Search app name or package...", "搜索应用名称或包名..."),
+        ["bw_only_bloat"] = ("Chỉ hiện bloatware đề xuất", "Recommended bloatware only", "仅显示推荐清理项"),
+        ["bw_uninstall"] = ("Gỡ cài đặt", "Uninstall", "卸载"),
+        ["bw_confirm_title"] = ("Xác nhận gỡ ứng dụng", "Confirm Uninstall", "确认卸载应用"),
+        ["bw_confirm_cancel"] = ("Hủy", "Cancel", "取消"),
+        ["bw_empty"] = ("Không tìm thấy ứng dụng khớp bộ lọc.", "No matching packages found.", "未找到匹配的应用。"),
+
+        // v1.1 Laptop & OEM Hardware Page
+        ["hw_title"] = ("Laptop & Điều khiển OEM", "Laptop & OEM Hardware", "笔记本与 OEM 控制"),
+        ["hw_subtitle"] = ("Điều chỉnh tần số quét màn hình (mọi hãng) và điều khiển trực tiếp Lenovo Legion/LOQ & ASUS ROG/TUF không cần Vantage/Armoury Crate.", "Universal display refresh rate switcher plus native Lenovo Legion/LOQ and ASUS ROG/TUF controls without bloated vendor apps.", "通用屏幕刷新率切换，以及免 Vantage/奥创的联想拯救者与华硕 ROG/TUF 原生硬件控制。"),
+        ["hw_display_title"] = ("Tần số quét màn hình (Mọi laptop)", "Display Refresh Rate (Universal)", "屏幕刷新率（全品牌通用）"),
+        ["hw_lenovo_title"] = ("Lenovo Legion / LOQ (Native EnergyDrv & WMI)", "Lenovo Legion / LOQ (Native Control)", "联想 Legion / LOQ（原生控制）"),
+        ["hw_lenovo_bat"] = ("Chế độ sạc pin (Conservation / Rapid)", "Battery Charge Mode", "电池充电模式"),
+        ["hw_lenovo_normal"] = ("Bình thường (100%)", "Normal (100%)", "标准 (100%)"),
+        ["hw_lenovo_cons"] = ("Bảo vệ pin (~80%)", "Conservation (~80%)", "养护模式 (~80%)"),
+        ["hw_lenovo_rapid"] = ("Sạc nhanh (Rapid)", "Rapid Charge", "快充模式"),
+        ["hw_lenovo_thermal"] = ("Chế độ nhiệt & Quạt (Fn+Q)", "Thermal Mode (Fn+Q)", "性能/散热模式 (Fn+Q)"),
+        ["hw_quiet"] = ("Yên tĩnh (Quiet)", "Quiet", "安静"),
+        ["hw_balanced"] = ("Cân bằng (Balanced)", "Balanced", "平衡"),
+        ["hw_performance"] = ("Hiệu năng (Performance)", "Performance", "野兽/性能"),
+        ["hw_overdrive"] = ("Panel Overdrive (giảm ghosting)", "Panel Overdrive", "屏幕超频响应 (Overdrive)"),
+        ["hw_asus_title"] = ("ASUS ROG / TUF (Native ATKACPI)", "ASUS ROG / TUF (Native Control)", "华硕 ROG / TUF（原生控制）"),
+        ["hw_asus_bat_limit"] = ("Giới hạn sạc pin (%)", "Battery Charge Limit (%)", "电池充电上限 (%)"),
+        ["hw_asus_apply_limit"] = ("Áp dụng giới hạn", "Apply Limit", "应用上限"),
+        ["hw_asus_perf"] = ("Chế độ hiệu năng (ATKACPI)", "Performance Mode", "性能模式"),
+        ["hw_asus_turbo"] = ("Turbo", "Turbo", "增强 (Turbo)"),
+        ["hw_asus_silent"] = ("Silent", "Silent", "静音 (Silent)"),
+        ["hw_asus_eco"] = ("GPU Eco Mode (Tắt GPU rời)", "GPU Eco Mode (Disable dGPU)", "核显省电模式 (Eco)"),
+        ["hw_hub_title"] = ("OEM Alternative Hub (Cài nhanh qua winget)", "OEM Alternative Hub (One-Click Install)", "开源替代工具中心 (winget 一键安装)"),
+        ["hw_hub_sub"] = ("Cần chỉnh RGB bàn phím, Custom Fan Curve, Undervolt hoặc MUX Switch? Cài bản mã nguồn mở chính chủ chỉ với 1 click.", "Need per-key RGB, custom fan curves, undervolting, or MUX Switch? Install trusted open-source tools in one click.", "需要键盘 RGB、自定义风扇曲线、降压或独显直连？一键安装开源官方替代工具。"),
+        ["hw_install_btn"] = ("Cài qua winget", "Install via winget", "通过 winget 安装"),
+        ["hw_not_supported"] = ("Không khả dụng trên máy này", "Not supported on this device", "当前设备不支持"),
         ["theme_dark"] = ("Giao diện: Tối", "Theme: Dark", "主题：深色"),
         ["theme_light"] = ("Giao diện: Sáng", "Theme: Light", "主题：浅色"),
         ["uac_checking"] = ("Đang kiểm tra UAC...", "Checking UAC...", "正在检查 UAC..."),
@@ -324,6 +378,34 @@ public static class Loc
             ("EnableHags", AppLanguage.ZhCn) => "开启硬件加速 GPU 计划 (HAGS)",
             ("DisableNvidiaTelemetry", AppLanguage.En) => "Disable NVIDIA Control Panel Telemetry",
             ("DisableNvidiaTelemetry", AppLanguage.ZhCn) => "关闭 NVIDIA 控制面板遥测",
+            ("DisableWindowsTelemetry", AppLanguage.En) => "Disable Windows Diagnostic Telemetry",
+            ("DisableWindowsTelemetry", AppLanguage.ZhCn) => "禁用 Windows 诊断遥测",
+            ("DisableAdvertisingId", AppLanguage.En) => "Disable Windows Advertising ID",
+            ("DisableAdvertisingId", AppLanguage.ZhCn) => "禁用 Windows 广告 ID",
+            ("DisableActivityHistory", AppLanguage.En) => "Disable Activity History (Timeline)",
+            ("DisableActivityHistory", AppLanguage.ZhCn) => "禁用活动历史记录",
+            ("DisableBingStartSearch", AppLanguage.En) => "Disable Bing Web Search in Start Menu",
+            ("DisableBingStartSearch", AppLanguage.ZhCn) => "禁用开始菜单 Bing 网页搜索",
+            ("DisableWindowsTips", AppLanguage.En) => "Disable Windows Tips & App Suggestions",
+            ("DisableWindowsTips", AppLanguage.ZhCn) => "关闭系统技巧与广告推荐",
+            ("DisableWidgets", AppLanguage.En) => "Disable Taskbar Widgets",
+            ("DisableWidgets", AppLanguage.ZhCn) => "禁用任务栏小组件",
+            ("ShowFileExtensions", AppLanguage.En) => "Always Show File Extensions",
+            ("ShowFileExtensions", AppLanguage.ZhCn) => "始终显示文件扩展名",
+            ("ShowHiddenFiles", AppLanguage.En) => "Show Hidden Files & Folders",
+            ("ShowHiddenFiles", AppLanguage.ZhCn) => "显示隐藏的文件和文件夹",
+            ("ExplorerOpenThisPc", AppLanguage.En) => "Open File Explorer to This PC",
+            ("ExplorerOpenThisPc", AppLanguage.ZhCn) => "资源管理器默认打开此电脑",
+            ("ClassicContextMenu", AppLanguage.En) => "Classic Right-Click Menu (Windows 11)",
+            ("ClassicContextMenu", AppLanguage.ZhCn) => "恢复 Windows 10 经典右键菜单",
+            ("DisableLockScreenAds", AppLanguage.En) => "Disable Lock Screen Tips & Ads",
+            ("DisableLockScreenAds", AppLanguage.ZhCn) => "关闭锁屏界面推荐与广告",
+            ("DisableHibernate", AppLanguage.En) => "Disable Hibernation (hiberfil.sys)",
+            ("DisableHibernate", AppLanguage.ZhCn) => "关闭休眠功能释放 C 盘空间",
+            ("DisableUsbSelectiveSuspend", AppLanguage.En) => "Disable USB Selective Suspend",
+            ("DisableUsbSelectiveSuspend", AppLanguage.ZhCn) => "禁用 USB 选择性暂停",
+            ("DisableAmdUlps", AppLanguage.En) => "Disable AMD ULPS (Ultra Low Power State)",
+            ("DisableAmdUlps", AppLanguage.ZhCn) => "禁用 AMD 显卡 ULPS 省电状态",
             _ => viFallback
         };
     }
@@ -333,8 +415,8 @@ public static class Loc
         if (_current == AppLanguage.Vi) return viFallback;
         return (id, _current) switch
         {
-            ("MenuShowDelay", AppLanguage.En) => "Reduces submenu opening delay to 20 ms for snappier desktop responsiveness.",
-            ("MenuShowDelay", AppLanguage.ZhCn) => "将子菜单弹出延迟降至 20 毫秒，让桌面响应更跟手。",
+            ("MenuShowDelay", AppLanguage.En) => "Reduces submenu opening delay to 80 ms for snappier desktop responsiveness.",
+            ("MenuShowDelay", AppLanguage.ZhCn) => "将子菜单弹出延迟降至 80 毫秒，让桌面响应更跟手。",
             ("DisableTransparency", AppLanguage.En) => "Turns off Acrylic/blur transparency to reduce DWM GPU overhead on laptops.",
             ("DisableTransparency", AppLanguage.ZhCn) => "关闭亚克力磨砂透明效果，降低桌面窗口管理器显卡负载。",
             ("ReduceAnimations", AppLanguage.En) => "Minimizes minimize/maximize animations so switching windows feels instant.",
@@ -347,6 +429,34 @@ public static class Loc
             ("EnableHags", AppLanguage.ZhCn) => "允许 WDDM 2.7+ 显卡直接调度渲染队列以降低延迟（需重启生效）。",
             ("DisableNvidiaTelemetry", AppLanguage.En) => "Sets NVIDIA NvControlPanel2 OptInOrOutPreference to 0 to disable telemetry.",
             ("DisableNvidiaTelemetry", AppLanguage.ZhCn) => "将 NVIDIA NvControlPanel2 遥测偏好设为 0 以关闭后台数据收集。",
+            ("DisableWindowsTelemetry", AppLanguage.En) => "Sets AllowTelemetry=0 policy to restrict background Windows diagnostic data.",
+            ("DisableWindowsTelemetry", AppLanguage.ZhCn) => "设置 AllowTelemetry=0 策略以限制系统后台诊断数据上传。",
+            ("DisableAdvertisingId", AppLanguage.En) => "Prevents apps from using your advertising ID for cross-app tracking.",
+            ("DisableAdvertisingId", AppLanguage.ZhCn) => "阻止应用使用广告 ID 跨应用追踪您的使用行为。",
+            ("DisableActivityHistory", AppLanguage.En) => "Stops Windows from collecting and syncing app/file activity history.",
+            ("DisableActivityHistory", AppLanguage.ZhCn) => "停止系统收集和同步您的应用与文件活动历史。",
+            ("DisableBingStartSearch", AppLanguage.En) => "Keeps Start Menu search local-only and noticeably faster.",
+            ("DisableBingStartSearch", AppLanguage.ZhCn) => "屏蔽开始菜单网页搜索建议，仅检索本地文件，速度更快。",
+            ("DisableWindowsTips", AppLanguage.En) => "Stops promotional app suggestions and tips inside Windows.",
+            ("DisableWindowsTips", AppLanguage.ZhCn) => "关闭系统内置的推广通知与建议。",
+            ("DisableWidgets", AppLanguage.En) => "Hides Taskbar Widgets and prevents its background WebView2 process from running.",
+            ("DisableWidgets", AppLanguage.ZhCn) => "隐藏任务栏小组件并停止后台 WebView2 进程占用内存。",
+            ("ShowFileExtensions", AppLanguage.En) => "Shows .exe, .bat, .pdf extensions clearly to avoid spoofed files.",
+            ("ShowFileExtensions", AppLanguage.ZhCn) => "完整显示文件后缀名，防止误运行伪装文件。",
+            ("ShowHiddenFiles", AppLanguage.En) => "Displays hidden folders like AppData inside File Explorer.",
+            ("ShowHiddenFiles", AppLanguage.ZhCn) => "在资源管理器中显示 AppData 等隐藏文件夹。",
+            ("ExplorerOpenThisPc", AppLanguage.En) => "Opens File Explorer directly to drives instead of the slower Home page.",
+            ("ExplorerOpenThisPc", AppLanguage.ZhCn) => "打开资源管理器时直接进入“此电脑”磁盘列表。",
+            ("ClassicContextMenu", AppLanguage.En) => "Restores the full right-click context menu immediately (requires Explorer restart/reboot).",
+            ("ClassicContextMenu", AppLanguage.ZhCn) => "直接显示完整右键菜单，无需再点击“显示更多选项”（需重启资源管理器）。",
+            ("DisableLockScreenAds", AppLanguage.En) => "Removes tips and promotional overlays on Windows Spotlight Lock Screen.",
+            ("DisableLockScreenAds", AppLanguage.ZhCn) => "去除锁屏聚焦界面上的推广提示与文字。",
+            ("DisableHibernate", AppLanguage.En) => "Turns off hibernation to reclaim several GB on C: (ideal for SSD laptops).",
+            ("DisableHibernate", AppLanguage.ZhCn) => "关闭休眠以释放数 GB 系统盘空间（适合固态硬盘笔记本）。",
+            ("DisableUsbSelectiveSuspend", AppLanguage.En) => "Prevents Windows from sleeping USB ports (fixes wireless mouse/headset dropouts).",
+            ("DisableUsbSelectiveSuspend", AppLanguage.ZhCn) => "防止系统自动关闭 USB 供电，解决无线键鼠/耳机断连问题。",
+            ("DisableAmdUlps", AppLanguage.En) => "Reduces stutter when waking discrete AMD GPUs on laptops (requires reboot).",
+            ("DisableAmdUlps", AppLanguage.ZhCn) => "减少 AMD 独显唤醒时的卡顿现象（需管理员权限并重启）。",
             _ => viFallback
         };
     }
@@ -612,6 +722,16 @@ public static class Loc
             if (title.Contains("Mặc định", StringComparison.Ordinal))
                 return _current == AppLanguage.En ? "Preset: Windows Default" : "预设：Windows 默认设置";
         }
+        if (title.StartsWith("Bloatware: ", StringComparison.Ordinal))
+        {
+            string name = title.Substring("Bloatware: ".Length);
+            return _current == AppLanguage.En ? $"Bloatware: {name}" : $"卸载应用：{name}";
+        }
+        if (title.StartsWith("Tác vụ: ", StringComparison.Ordinal))
+        {
+            string name = title.Substring("Tác vụ: ".Length);
+            return _current == AppLanguage.En ? $"Task: {name}" : $"计划任务：{name}";
+        }
         return title;
     }
 
@@ -687,6 +807,21 @@ public static class Loc
             return _current == AppLanguage.En
                 ? $"Set GPU preference for {mGpu.Groups[2].Value}"
                 : $"为 {mGpu.Groups[2].Value} 设置显卡偏好";
+        }
+        if (desc.StartsWith("Gỡ ứng dụng cài sẵn: ", StringComparison.Ordinal))
+        {
+            string name = desc.Substring("Gỡ ứng dụng cài sẵn: ".Length);
+            return _current == AppLanguage.En ? $"Uninstall app: {name}" : $"卸载预装应用：{name}";
+        }
+        if (desc.StartsWith("Bật tác vụ lập lịch: ", StringComparison.Ordinal))
+        {
+            string name = desc.Substring("Bật tác vụ lập lịch: ".Length);
+            return _current == AppLanguage.En ? $"Enable scheduled task: {name}" : $"启用计划任务：{name}";
+        }
+        if (desc.StartsWith("Tắt tác vụ lập lịch: ", StringComparison.Ordinal))
+        {
+            string name = desc.Substring("Tắt tác vụ lập lịch: ".Length);
+            return _current == AppLanguage.En ? $"Disable scheduled task: {name}" : $"禁用计划任务：{name}";
         }
 
         return desc;

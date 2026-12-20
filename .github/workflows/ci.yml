@@ -1,0 +1,47 @@
+name: WinTune CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry & build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Run Rust core tests
+        working-directory: src-tauri
+        run: cargo test --no-fail-fast
+
+      - name: Build Rust core DLL (Release)
+        working-directory: src-tauri
+        run: cargo build --release --lib
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish WinUI 3 app
+        run: |
+          dotnet publish winui3/WinTuneStudio.WinUI/WinTuneStudio.WinUI.csproj -c Release -r win-x64 -p:Platform=x64 -o WinTune-v1.1
+          Copy-Item src-tauri/target/release/wintune_core.dll WinTune-v1.1/wintune_core.dll -Force
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WinTune-win-x64
+          path: WinTune-v1.1/

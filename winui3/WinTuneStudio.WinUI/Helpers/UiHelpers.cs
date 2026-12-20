@@ -122,6 +122,8 @@ public static class UiHelpers
         "StartupServices" => Loc.T("nav_startup"),
         "Cleaner" => Loc.T("nav_cleaner"),
         "Tweaks" => Loc.T("nav_tweaks"),
+        "Bloatware" => Loc.T("nav_bloatware"),
+        "Hardware" => Loc.T("nav_hardware"),
         "Safety" => Loc.T("nav_safety"),
         _ => module,
     };

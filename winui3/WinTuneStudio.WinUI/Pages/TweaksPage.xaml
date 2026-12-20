@@ -100,6 +100,13 @@
             <Border Style="{StaticResource FluentCardStyle}">
                 <StackPanel Spacing="10">
                     <TextBlock x:Name="TweaksTitleText" Text="Tinh chỉnh Hệ thống &amp; Telemetry" Style="{StaticResource SectionTitleStyle}" />
+                    <SelectorBar x:Name="TweakCategorySelector" SelectionChanged="TweakCategorySelector_SelectionChanged">
+                        <SelectorBarItem x:Name="CatAll" Text="Tất cả (21)" IsSelected="True" />
+                        <SelectorBarItem x:Name="CatPerf" Text="Hiệu năng" />
+                        <SelectorBarItem x:Name="CatPrivacy" Text="Quyền riêng tư" />
+                        <SelectorBarItem x:Name="CatUx" Text="Win11 &amp; Explorer" />
+                        <SelectorBarItem x:Name="CatPower" Text="Nguồn &amp; GPU" />
+                    </SelectorBar>
                     <ItemsControl x:Name="TweaksControl">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="pages:TweakRowVm">

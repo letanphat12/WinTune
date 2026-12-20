@@ -10,6 +10,7 @@ use crate::adapters::windows::services::{
     safe_set_start_mode, ServiceStartMode, WindowsServiceProvider,
 };
 use crate::adapters::windows::startup::{StartupItem, StartupProvider, WindowsStartupProvider};
+use crate::adapters::windows::tasks::{safe_set_task_enabled, WindowsScheduledTaskProvider};
 use crate::adapters::windows::telemetry::{TelemetrySnapshot, WindowsTelemetryProvider};
 use crate::adapters::windows::tweaks::{TweaksRollbackExecutor, WindowsRegistryValueProvider};
 use crate::core::cancellation::CancellationToken;
@@ -148,6 +149,30 @@ impl RollbackExecutor for WindowsCompositeRollback {
             ActionType::ServiceStartType => {
                 let mode = parse_service_mode_value(&action.before_value)?;
                 safe_set_start_mode(&self.services, &action.target, mode)
+            }
+            ActionType::ScheduledTaskToggle => {
+                let obj = action.before_value.as_object().ok_or_else(|| {
+                    CoreError::Validation("rollback: task before_value không hợp lệ".into())
+                })?;
+                let task_path = obj
+                    .get("task_path")
+                    .and_then(serde_json::Value::as_str)
+                    .ok_or_else(|| {
+                        CoreError::Validation("rollback: thiếu task_path".into())
+                    })?;
+                let task_name = obj
+                    .get("task_name")
+                    .and_then(serde_json::Value::as_str)
+                    .ok_or_else(|| {
+                        CoreError::Validation("rollback: thiếu task_name".into())
+                    })?;
+                let enabled = obj
+                    .get("enabled")
+                    .and_then(serde_json::Value::as_bool)
+                    .ok_or_else(|| {
+                        CoreError::Validation("rollback: thiếu enabled cho scheduled task".into())
+                    })?;
+                safe_set_task_enabled(&WindowsScheduledTaskProvider::new(), task_path, task_name, enabled)
             }
             other => Err(CoreError::Validation(format!(
                 "rollback không hỗ trợ loại thao tác {other:?}"

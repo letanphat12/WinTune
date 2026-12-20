@@ -186,4 +186,65 @@ public sealed class WinTuneCoreBridge
 
     public Task<AppPathsDto> GetAppPathsAsync() =>
         InvokeAsync<AppPathsDto>("get_app_paths");
+
+    // --- v1.1 Backend Commands ---
+
+    public Task<List<AppxPackageItem>> ListAppxPackagesAsync() =>
+        InvokeAsync<List<AppxPackageItem>>("list_appx_packages");
+
+    public Task<ActionRecord> RemoveAppxPackageAsync(string packageFullName, string name, bool createRestorePoint) =>
+        InvokeAsync<ActionRecord>("remove_appx_package", new
+        {
+            package_full_name = packageFullName,
+            name,
+            create_restore_point = createRestorePoint
+        });
+
+    public Task<List<ScheduledTaskItem>> ListScheduledTasksAsync() =>
+        InvokeAsync<List<ScheduledTaskItem>>("list_scheduled_tasks");
+
+    public Task<ActionRecord> ToggleScheduledTaskAsync(string taskPath, string taskName, bool enabled, bool createRestorePoint) =>
+        InvokeAsync<ActionRecord>("toggle_scheduled_task", new
+        {
+            task_path = taskPath,
+            task_name = taskName,
+            enabled,
+            create_restore_point = createRestorePoint
+        });
+
+    public Task<SystemSpecs> GetSystemSpecsAsync() =>
+        InvokeAsync<SystemSpecs>("get_system_specs");
+
+    public Task<DisplayRefreshInfo> GetDisplayRefreshInfoAsync() =>
+        InvokeAsync<DisplayRefreshInfo>("get_display_refresh_info");
+
+    public Task<DisplayRefreshInfo> SetDisplayRefreshRateAsync(uint hz) =>
+        InvokeAsync<DisplayRefreshInfo>("set_display_refresh_rate", new { hz });
+
+    public Task<OemHardwareStatus> GetOemHardwareStatusAsync() =>
+        InvokeAsync<OemHardwareStatus>("get_oem_hardware_status");
+
+    public Task<string> LenovoSetBatteryModeAsync(string mode) =>
+        InvokeAsync<string>("lenovo_set_battery_mode", new { mode });
+
+    public Task<string> LenovoSetThermalModeAsync(string mode) =>
+        InvokeAsync<string>("lenovo_set_thermal_mode", new { mode });
+
+    public Task<bool> LenovoSetOverdriveAsync(bool enabled) =>
+        InvokeAsync<bool>("lenovo_set_overdrive", new { enabled });
+
+    public Task<uint> AsusSetBatteryLimitAsync(uint limit) =>
+        InvokeAsync<uint>("asus_set_battery_limit", new { limit });
+
+    public Task<string> AsusSetPerformanceModeAsync(string mode) =>
+        InvokeAsync<string>("asus_set_performance_mode", new { mode });
+
+    public Task<bool> AsusSetGpuEcoAsync(bool enabled) =>
+        InvokeAsync<bool>("asus_set_gpu_eco", new { enabled });
+
+    public Task<bool> AsusSetOverdriveAsync(bool enabled) =>
+        InvokeAsync<bool>("asus_set_overdrive", new { enabled });
+
+    public Task<string> InstallOemToolWingetAsync(string wingetId) =>
+        InvokeAsync<string>("install_oem_tool_winget", new { winget_id = wingetId });
 }

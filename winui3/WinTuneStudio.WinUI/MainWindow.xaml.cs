@@ -114,6 +114,8 @@ public sealed partial class MainWindow : Window
         NavStartup.Content = Loc.T("nav_startup");
         NavCleaner.Content = Loc.T("nav_cleaner");
         NavTweaks.Content = Loc.T("nav_tweaks");
+        NavBloatware.Content = Loc.T("nav_bloatware");
+        NavHardware.Content = Loc.T("nav_hardware");
         NavSafety.Content = Loc.T("nav_safety");
 
         ThemeText.Text = _isDark ? Loc.T("theme_dark") : Loc.T("theme_light");
@@ -175,6 +177,8 @@ public sealed partial class MainWindow : Window
             "StartupServices" => typeof(StartupServicesPage),
             "Cleaner" => typeof(CleanerPage),
             "Tweaks" => typeof(TweaksPage),
+            "Bloatware" => typeof(BloatwarePage),
+            "Hardware" => typeof(HardwarePage),
             "Safety" => typeof(SafetyPage),
             _ => null,
         };

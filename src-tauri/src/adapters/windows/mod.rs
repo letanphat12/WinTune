@@ -1,7 +1,10 @@
+pub mod bloatware;
 pub mod cleaner;
+pub mod hardware;
 pub mod memory;
 pub mod power;
 pub mod services;
 pub mod startup;
+pub mod tasks;
 pub mod telemetry;
 pub mod tweaks;

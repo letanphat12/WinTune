@@ -29,13 +29,14 @@
 
         <Grid Grid.Row="1" ColumnSpacing="12">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="290" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <SelectorBar x:Name="ModeSelector" SelectionChanged="ModeSelector_SelectionChanged">
                 <SelectorBarItem x:Name="TabStartup" Text="Khởi động (Startup)" IsSelected="True" />
                 <SelectorBarItem x:Name="TabServices" Text="Dịch vụ (Services)" />
+                <SelectorBarItem x:Name="TabTasks" Text="Tác vụ nền (Tasks)" />
             </SelectorBar>
             <TextBox x:Name="SearchBox" Grid.Column="1" PlaceholderText="" TextChanged="SearchBox_TextChanged" />
             <ProgressRing x:Name="LoadingRing" Grid.Column="2" IsActive="False" Visibility="Collapsed" Width="24" Height="24" />
@@ -43,6 +44,7 @@
 
         <Border Grid.Row="2" Style="{StaticResource FluentCardStyle}" Padding="10">
             <Grid>
+                <!-- Startup List -->
                 <ListView x:Name="StartupListView" SelectionMode="None" Visibility="Visible">
                     <ListView.ItemTemplate>
                         <DataTemplate x:DataType="pages:StartupRowVm">
@@ -80,6 +82,7 @@
                     </ListView.ItemTemplate>
                 </ListView>
 
+                <!-- Services List -->
                 <ListView x:Name="ServiceListView" SelectionMode="None" Visibility="Collapsed">
                     <ListView.ItemTemplate>
                         <DataTemplate x:DataType="pages:ServiceRowVm">
@@ -119,6 +122,40 @@
                                         <ComboBoxItem Content="{x:Bind ModeManualLabel}" Tag="Manual" />
                                         <ComboBoxItem Content="{x:Bind ModeDisabledLabel}" Tag="Disabled" />
                                     </ComboBox>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+
+                <!-- Scheduled Tasks List -->
+                <ListView x:Name="TaskListView" SelectionMode="None" Visibility="Collapsed">
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="pages:TaskRowVm">
+                            <Border Padding="12,10" Margin="0,4" CornerRadius="8" Background="{ThemeResource CardSurfaceSubtleBrush}" BorderBrush="{ThemeResource CardStrokeBrush}" BorderThickness="1">
+                                <Grid ColumnSpacing="14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Spacing="4">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock Text="{x:Bind Item.DisplayName}" FontWeight="SemiBold" FontSize="14" />
+                                            <Border CornerRadius="4" Padding="6,2" Background="{x:Bind RiskBg}">
+                                                <TextBlock Text="{x:Bind RiskLabel}" Foreground="{x:Bind RiskFg}" FontSize="11" FontWeight="SemiBold" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{x:Bind Item.Description}" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{x:Bind Item.Id}" FontSize="11" Foreground="{ThemeResource MutedTextBrush}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+
+                                    <ToggleSwitch
+                                        Grid.Column="1"
+                                        IsOn="{x:Bind Item.Enabled, Mode=OneWay}"
+                                        Tag="{x:Bind Item}"
+                                        OffContent="{x:Bind OffLabel}"
+                                        OnContent="{x:Bind OnLabel}"
+                                        Toggled="TaskToggle_Toggled" />
                                 </Grid>
                             </Border>
                         </DataTemplate>

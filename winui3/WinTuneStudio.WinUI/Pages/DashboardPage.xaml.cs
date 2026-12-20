@@ -15,6 +15,7 @@ public sealed partial class DashboardPage : Page
     private bool _polling;
     private TelemetrySnapshot? _lastSnap;
     private QuickHealthResponse? _lastScan;
+    private SystemSpecs? _lastSpecs;
 
     public DashboardPage()
     {
@@ -28,6 +29,7 @@ public sealed partial class DashboardPage : Page
         base.OnNavigatedTo(e);
         Loc.LanguageChanged += OnLanguageChanged;
         ApplyLocalization();
+        _ = LoadSpecsAndPromptAsync();
         _ = RefreshTelemetryAsync();
         _timer.Start();
     }
@@ -58,10 +60,73 @@ public sealed partial class DashboardPage : Page
         ScanEmptyText.Text = Loc.T("dash_diag_empty");
         IssuesHeaderText.Text = Loc.T("dash_issues");
         RecsHeaderText.Text = Loc.T("dash_recs");
+        SpecsTitleText.Text = Loc.T("dash_specs_title");
+        RestorePromptBanner.Title = Loc.T("dash_rp_banner_title");
+        RestorePromptBanner.Message = Loc.T("dash_rp_banner_msg");
+        CreatePromptRpButton.Content = Loc.T("dash_rp_create_now");
 
+        if (_lastSpecs is not null) RenderSpecs(_lastSpecs);
         if (_lastSnap is not null) RenderTelemetry(_lastSnap);
         if (_lastScan is not null) RenderHealthScan(_lastScan);
         else ScanSubtitleText.Text = Loc.T("dash_diag_sub");
+    }
+
+    private void RenderSpecs(SystemSpecs s)
+    {
+        string gpu = s.GpuNames.Count > 0 ? string.Join(" / ", s.GpuNames) : "—";
+        SpecsHeadlineText.Text = $"{s.Manufacturer} {s.Model}  •  {s.CpuName}";
+        SpecsDetailText.Text = $"GPU: {gpu}  •  RAM: {UiHelpers.FormatNumber(s.TotalRamGb, 1)} GB";
+        SpecsOsText.Text = $"{s.OsName} (Build {s.OsBuild})";
+    }
+
+    private async Task LoadSpecsAndPromptAsync()
+    {
+        try
+        {
+            var specsTask = WinTuneCoreBridge.Instance.GetSystemSpecsAsync();
+            var sessionsTask = WinTuneCoreBridge.Instance.ListAuditSessionsAsync();
+            await Task.WhenAll(specsTask, sessionsTask);
+
+            _lastSpecs = specsTask.Result;
+            RenderSpecs(_lastSpecs);
+
+            bool hasRp = false;
+            foreach (var sess in sessionsTask.Result)
+            {
+                if (sess.RestorePointCreated) { hasRp = true; break; }
+            }
+            RestorePromptBanner.IsOpen = !hasRp;
+        }
+        catch
+        {
+            // Non-blocking optional banner/specs.
+        }
+    }
+
+    private async void CreatePromptRpButton_Click(object sender, RoutedEventArgs e)
+    {
+        CreatePromptRpButton.IsEnabled = false;
+        try
+        {
+            var res = await WinTuneCoreBridge.Instance.CreateManualRestorePointAsync(Loc.T("sf_rp_default"));
+            if (res.Created)
+            {
+                RestorePromptBanner.IsOpen = false;
+                UiHelpers.Notify(InfoBarSeverity.Success, Loc.T("sf_rp_title"), res.Description);
+            }
+            else
+            {
+                UiHelpers.Notify(InfoBarSeverity.Warning, Loc.T("sf_rp_title"), $"{res.Warning} {res.Remediation}".Trim());
+            }
+        }
+        catch (Exception ex)
+        {
+            UiHelpers.Notify(InfoBarSeverity.Error, Loc.T("sf_rp_title"), ex.Message);
+        }
+        finally
+        {
+            CreatePromptRpButton.IsEnabled = true;
+        }
     }
 
     private void RenderTelemetry(TelemetrySnapshot snap)

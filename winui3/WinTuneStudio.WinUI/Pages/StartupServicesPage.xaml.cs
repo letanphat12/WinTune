@@ -61,10 +61,29 @@ public sealed class ServiceRowVm
     }
 }
 
+public sealed class TaskRowVm
+{
+    public ScheduledTaskItem Item { get; }
+    public string RiskLabel { get; }
+    public SolidColorBrush RiskBg { get; }
+    public SolidColorBrush RiskFg { get; }
+    public string OnLabel { get; }
+    public string OffLabel { get; }
+
+    public TaskRowVm(ScheduledTaskItem item)
+    {
+        Item = item;
+        (RiskLabel, RiskBg, RiskFg) = UiHelpers.GetRiskStyle(item.RiskLevel);
+        OnLabel = Loc.T("on");
+        OffLabel = Loc.T("off");
+    }
+}
+
 public sealed partial class StartupServicesPage : Page
 {
     private List<StartupItem> _startups = new();
     private List<ServiceItem> _services = new();
+    private List<ScheduledTaskItem> _tasks = new();
     private bool _suppressEvents;
 
     public StartupServicesPage()
@@ -96,6 +115,7 @@ public sealed partial class StartupServicesPage : Page
         RefreshButton.Content = Loc.T("btn_refresh");
         TabStartup.Text = Loc.T("ss_tab_startup");
         TabServices.Text = Loc.T("ss_tab_services");
+        TabTasks.Text = Loc.T("ss_tab_tasks");
         SearchBox.PlaceholderText = Loc.T("ss_search_ph");
         EmptyStateText.Text = Loc.T("ss_empty");
         ApplyFilter();
@@ -111,10 +131,12 @@ public sealed partial class StartupServicesPage : Page
         {
             var startupsTask = WinTuneCoreBridge.Instance.ListStartupItemsAsync();
             var servicesTask = WinTuneCoreBridge.Instance.ListServicesAsync();
-            await Task.WhenAll(startupsTask, servicesTask);
+            var tasksTask = WinTuneCoreBridge.Instance.ListScheduledTasksAsync();
+            await Task.WhenAll(startupsTask, servicesTask, tasksTask);
 
             _startups = startupsTask.Result;
             _services = servicesTask.Result;
+            _tasks = tasksTask.Result;
             ApplyFilter();
         }
         catch (Exception ex)
@@ -132,16 +154,17 @@ public sealed partial class StartupServicesPage : Page
     private void ApplyFilter()
     {
         string q = SearchBox.Text?.Trim().ToLowerInvariant() ?? string.Empty;
-        bool isStartup = ModeSelector.SelectedItem == TabStartup;
 
         _suppressEvents = true;
         try
         {
-            if (isStartup)
+            StartupListView.Visibility = Visibility.Collapsed;
+            ServiceListView.Visibility = Visibility.Collapsed;
+            TaskListView.Visibility = Visibility.Collapsed;
+
+            if (ModeSelector.SelectedItem == TabStartup)
             {
                 StartupListView.Visibility = Visibility.Visible;
-                ServiceListView.Visibility = Visibility.Collapsed;
-
                 var filtered = _startups
                     .Where(s => string.IsNullOrEmpty(q)
                         || s.Name.ToLowerInvariant().Contains(q)
@@ -149,15 +172,12 @@ public sealed partial class StartupServicesPage : Page
                         || s.ImpactNote.ToLowerInvariant().Contains(q))
                     .Select(s => new StartupRowVm(s))
                     .ToList();
-
                 StartupListView.ItemsSource = filtered;
                 EmptyStateText.Visibility = filtered.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             }
-            else
+            else if (ModeSelector.SelectedItem == TabServices)
             {
-                StartupListView.Visibility = Visibility.Collapsed;
                 ServiceListView.Visibility = Visibility.Visible;
-
                 var filtered = _services
                     .Where(s => string.IsNullOrEmpty(q)
                         || s.Name.ToLowerInvariant().Contains(q)
@@ -165,8 +185,20 @@ public sealed partial class StartupServicesPage : Page
                         || s.Description.ToLowerInvariant().Contains(q))
                     .Select(s => new ServiceRowVm(s))
                     .ToList();
-
                 ServiceListView.ItemsSource = filtered;
+                EmptyStateText.Visibility = filtered.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            }
+            else
+            {
+                TaskListView.Visibility = Visibility.Visible;
+                var filtered = _tasks
+                    .Where(t => string.IsNullOrEmpty(q)
+                        || t.DisplayName.ToLowerInvariant().Contains(q)
+                        || t.TaskName.ToLowerInvariant().Contains(q)
+                        || t.Description.ToLowerInvariant().Contains(q))
+                    .Select(t => new TaskRowVm(t))
+                    .ToList();
+                TaskListView.ItemsSource = filtered;
                 EmptyStateText.Visibility = filtered.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             }
         }
@@ -195,8 +227,7 @@ public sealed partial class StartupServicesPage : Page
         sw.IsEnabled = false;
         try
         {
-            bool createRp = RestorePointCheck.IsChecked == true;
-            await WinTuneCoreBridge.Instance.ToggleStartupItemAsync(id, targetState, createRp);
+            await WinTuneCoreBridge.Instance.ToggleStartupItemAsync(id, targetState, RestorePointCheck.IsChecked == true);
             UiHelpers.Notify(InfoBarSeverity.Success, Loc.T("ss_tab_startup"), targetState ? Loc.T("on") : Loc.T("off"));
             await LoadAllAsync();
         }
@@ -222,8 +253,7 @@ public sealed partial class StartupServicesPage : Page
         combo.IsEnabled = false;
         try
         {
-            bool createRp = RestorePointCheck.IsChecked == true;
-            await WinTuneCoreBridge.Instance.SetServiceModeAsync(svcName, mode, createRp);
+            await WinTuneCoreBridge.Instance.SetServiceModeAsync(svcName, mode, RestorePointCheck.IsChecked == true);
             UiHelpers.Notify(InfoBarSeverity.Success, svcName, UiHelpers.TranslateServiceStartMode(mode));
             await LoadAllAsync();
         }
@@ -235,6 +265,32 @@ public sealed partial class StartupServicesPage : Page
         finally
         {
             combo.IsEnabled = true;
+        }
+    }
+
+    private async void TaskToggle_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_suppressEvents) return;
+        if (sender is not ToggleSwitch sw || sw.Tag is not ScheduledTaskItem task) return;
+
+        bool targetState = sw.IsOn;
+        sw.IsEnabled = false;
+        try
+        {
+            await WinTuneCoreBridge.Instance.ToggleScheduledTaskAsync(task.TaskPath, task.TaskName, targetState, RestorePointCheck.IsChecked == true);
+            UiHelpers.Notify(InfoBarSeverity.Success, task.DisplayName, targetState ? Loc.T("on") : Loc.T("off"));
+            await LoadAllAsync();
+        }
+        catch (Exception ex)
+        {
+            _suppressEvents = true;
+            sw.IsOn = !targetState;
+            _suppressEvents = false;
+            UiHelpers.Notify(InfoBarSeverity.Error, task.DisplayName, ex.Message);
+        }
+        finally
+        {
+            sw.IsEnabled = true;
         }
     }
 }

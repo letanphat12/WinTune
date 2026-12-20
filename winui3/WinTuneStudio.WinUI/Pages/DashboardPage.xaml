@@ -32,6 +32,31 @@
 
             <InfoBar x:Name="ErrorBanner" Severity="Error" IsOpen="False" Title="Không thể đọc Telemetry" />
 
+            <!-- First-Run Restore Point Suggestion Banner -->
+            <InfoBar x:Name="RestorePromptBanner" Severity="Informational" IsOpen="False" IsClosable="True">
+                <InfoBar.ActionButton>
+                    <Button x:Name="CreatePromptRpButton" Content="Tạo Restore Point ngay" Click="CreatePromptRpButton_Click" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+
+            <!-- System Specs Card -->
+            <Border Style="{StaticResource SubtleCardStyle}">
+                <Grid ColumnSpacing="16" RowSpacing="6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Grid.Column="0" Glyph="&#xE7F8;" FontSize="22" Foreground="{ThemeResource HeroAccentBrush}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock x:Name="SpecsTitleText" Text="Thông tin Phần cứng" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource MutedTextBrush}" />
+                        <TextBlock x:Name="SpecsHeadlineText" Text="--" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Name="SpecsDetailText" Text="--" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <TextBlock x:Name="SpecsOsText" Grid.Column="2" Text="--" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
             <!-- Primary Telemetry Cards (2x2 Grid) -->
             <Grid ColumnSpacing="14" RowSpacing="14">
                 <Grid.ColumnDefinitions>

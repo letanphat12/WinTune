@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="WinTuneStudio.WinUI.Pages.HardwarePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:pages="using:WinTuneStudio.WinUI.Pages">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="14" MaxWidth="1120" Padding="0,0,0,16">
+            <!-- Header -->
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="4">
+                    <TextBlock x:Name="TitleText" Text="Laptop &amp; Điều khiển OEM" Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock x:Name="SubtitleText" Text="" Style="{StaticResource PageSubtitleStyle}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <ProgressRing x:Name="LoadingRing" IsActive="False" Visibility="Collapsed" Width="22" Height="22" />
+                    <Button x:Name="RefreshButton" Content="Làm mới" Click="RefreshButton_Click" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Detected Hardware Summary -->
+            <Border Style="{StaticResource FluentCardStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="4">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock x:Name="DeviceModelText" Text="--" FontSize="16" FontWeight="SemiBold" />
+                            <Border CornerRadius="4" Padding="8,2" Background="{ThemeResource HeroAccentTintBrush}">
+                                <TextBlock x:Name="OemBadgeText" Text="--" Foreground="{ThemeResource HeroAccentBrush}" FontSize="11" FontWeight="SemiBold" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock x:Name="DeviceSpecsLineText" Text="--" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <TextBlock x:Name="DeviceRamText" Grid.Column="1" Text="--" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{ThemeResource MutedTextBrush}" />
+                </Grid>
+            </Border>
+
+            <!-- Universal Display Refresh Rate -->
+            <Border Style="{StaticResource FluentCardStyle}">
+                <StackPanel Spacing="10">
+                    <Grid>
+                        <TextBlock x:Name="DisplayTitleText" Text="Tần số quét màn hình" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock x:Name="DisplayInfoText" Text="--" HorizontalAlignment="Right" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource HeroAccentBrush}" />
+                    </Grid>
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <StackPanel x:Name="RefreshRatePanel" Orientation="Horizontal" Spacing="8" />
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+
+            <!-- Lenovo Legion / LOQ Native Card -->
+            <Border Style="{StaticResource FluentCardStyle}">
+                <StackPanel Spacing="12">
+                    <Grid ColumnSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="LenovoTitleText" Text="Lenovo Legion / LOQ" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock x:Name="LenovoStatusText" Grid.Column="1" Text="" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" MaxWidth="420" TextAlignment="Right" />
+                    </Grid>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock x:Name="LenovoBatLabel" Text="" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button x:Name="LenovoBatNormalBtn" Content="Normal" Tag="Normal" Click="LenovoBatBtn_Click" />
+                            <Button x:Name="LenovoBatConsBtn" Content="Conservation" Tag="Conservation" Click="LenovoBatBtn_Click" />
+                            <Button x:Name="LenovoBatRapidBtn" Content="Rapid Charge" Tag="RapidCharge" Click="LenovoBatBtn_Click" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock x:Name="LenovoThermalLabel" Text="" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button x:Name="LenovoQuietBtn" Content="Quiet" Tag="Quiet" Click="LenovoThermalBtn_Click" />
+                            <Button x:Name="LenovoBalancedBtn" Content="Balanced" Tag="Balanced" Click="LenovoThermalBtn_Click" />
+                            <Button x:Name="LenovoPerfBtn" Content="Performance" Tag="Performance" Click="LenovoThermalBtn_Click" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <ToggleSwitch x:Name="LenovoOverdriveToggle" Header="Panel Overdrive" Toggled="LenovoOverdriveToggle_Toggled" />
+                </StackPanel>
+            </Border>
+
+            <!-- ASUS ROG / TUF Native Card -->
+            <Border Style="{StaticResource FluentCardStyle}">
+                <StackPanel Spacing="12">
+                    <Grid ColumnSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="AsusTitleText" Text="ASUS ROG / TUF" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock x:Name="AsusStatusText" Grid.Column="1" Text="" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" MaxWidth="420" TextAlignment="Right" />
+                    </Grid>
+
+                    <StackPanel Spacing="6">
+                        <Grid>
+                            <TextBlock x:Name="AsusBatLimitLabel" Text="" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" />
+                            <TextBlock x:Name="AsusBatLimitValueText" Text="80%" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold" />
+                        </Grid>
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Slider
+                                x:Name="AsusBatLimitSlider"
+                                Minimum="40"
+                                Maximum="100"
+                                StepFrequency="1"
+                                TickFrequency="10"
+                                Value="80"
+                                ValueChanged="AsusBatLimitSlider_ValueChanged" />
+                            <Button x:Name="AsusApplyLimitBtn" Grid.Column="1" Content="Apply Limit" Click="AsusApplyLimitBtn_Click" VerticalAlignment="Center" />
+                        </Grid>
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock x:Name="AsusPerfLabel" Text="" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button x:Name="AsusSilentBtn" Content="Silent" Tag="Silent" Click="AsusPerfBtn_Click" />
+                            <Button x:Name="AsusBalancedBtn" Content="Balanced" Tag="Balanced" Click="AsusPerfBtn_Click" />
+                            <Button x:Name="AsusTurboBtn" Content="Turbo" Tag="Turbo" Click="AsusPerfBtn_Click" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Spacing="28">
+                        <ToggleSwitch x:Name="AsusEcoToggle" Header="GPU Eco Mode" Toggled="AsusEcoToggle_Toggled" />
+                        <ToggleSwitch x:Name="AsusOverdriveToggle" Header="Panel Overdrive" Toggled="AsusOverdriveToggle_Toggled" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- OEM Alternative Hub -->
+            <Border Style="{StaticResource FluentCardStyle}">
+                <StackPanel Spacing="12">
+                    <StackPanel Spacing="2">
+                        <TextBlock x:Name="HubTitleText" Text="OEM Alternative Hub" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock x:Name="HubSubtitleText" Text="" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <ItemsControl x:Name="ToolsItemsControl">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="pages:OemToolRowVm">
+                                <Border Padding="12,10" Margin="0,4" CornerRadius="8" Background="{ThemeResource CardSurfaceSubtleBrush}" BorderBrush="{ThemeResource CardStrokeBrush}" BorderThickness="1">
+                                    <Grid ColumnSpacing="14">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Spacing="3">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <TextBlock Text="{x:Bind Entry.Name}" FontWeight="SemiBold" FontSize="14" />
+                                                <Border CornerRadius="4" Padding="6,2" Background="{ThemeResource HeroAccentTintBrush}">
+                                                    <TextBlock Text="{x:Bind Entry.Oem}" Foreground="{ThemeResource HeroAccentBrush}" FontSize="11" FontWeight="SemiBold" />
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Text="{x:Bind Entry.Description}" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{x:Bind Entry.Url}" FontSize="11" Foreground="{ThemeResource MutedTextBrush}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+
+                                        <Button
+                                            Grid.Column="1"
+                                            Content="{x:Bind InstallLabel}"
+                                            Tag="{x:Bind Entry.WingetId}"
+                                            VerticalAlignment="Center"
+                                            Click="InstallToolBtn_Click" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

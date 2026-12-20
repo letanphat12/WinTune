@@ -116,6 +116,11 @@ public sealed partial class TweaksPage : Page
 
         PlansTitleText.Text = Loc.T("tw_plans_title");
         TweaksTitleText.Text = Loc.T("tw_list_title");
+        CatAll.Text = Loc.T("tw_cat_all");
+        CatPerf.Text = Loc.T("tw_cat_perf");
+        CatPrivacy.Text = Loc.T("tw_cat_privacy");
+        CatUx.Text = Loc.T("tw_cat_ux");
+        CatPower.Text = Loc.T("tw_cat_power");
         GpuTitleText.Text = Loc.T("tw_gpu_title");
         GpuSubText.Text = Loc.T("tw_gpu_sub");
         GpuExePathBox.PlaceholderText = Loc.T("tw_gpu_ph");
@@ -135,7 +140,18 @@ public sealed partial class TweaksPage : Page
         try
         {
             PowerPlansControl.ItemsSource = _plans.Select(p => new PowerPlanRowVm(p)).ToList();
-            TweaksControl.ItemsSource = _tweaks.Select(t => new TweakRowVm(t)).ToList();
+
+            IEnumerable<TweakItem> filtered = _tweaks;
+            if (TweakCategorySelector.SelectedItem == CatPerf)
+                filtered = _tweaks.Where(t => t.Category == "Performance");
+            else if (TweakCategorySelector.SelectedItem == CatPrivacy)
+                filtered = _tweaks.Where(t => t.Category == "Privacy");
+            else if (TweakCategorySelector.SelectedItem == CatUx)
+                filtered = _tweaks.Where(t => t.Category == "UxExplorer");
+            else if (TweakCategorySelector.SelectedItem == CatPower)
+                filtered = _tweaks.Where(t => t.Category == "PowerGpu");
+
+            TweaksControl.ItemsSource = filtered.Select(t => new TweakRowVm(t)).ToList();
             var gpuRows = _gpus.Select(g => new GpuPrefRowVm(g)).ToList();
             GpuPrefsControl.ItemsSource = gpuRows;
             GpuEmptyText.Visibility = gpuRows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -144,6 +160,12 @@ public sealed partial class TweaksPage : Page
         {
             _suppressEvents = false;
         }
+    }
+
+    private void TweakCategorySelector_SelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
+    {
+        if (!IsLoaded) return;
+        BindAll();
     }
 
     private async Task LoadAllAsync()
