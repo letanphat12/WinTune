@@ -247,4 +247,71 @@ public sealed class WinTuneCoreBridge
 
     public Task<string> InstallOemToolWingetAsync(string wingetId) =>
         InvokeAsync<string>("install_oem_tool_winget", new { winget_id = wingetId });
+
+    // --- Lenovo Legion / LOQ Full Native Commands ---
+
+    public Task<LenovoFullStatus> GetLenovoFullStatusAsync() =>
+        InvokeAsync<LenovoFullStatus>("get_lenovo_full_status");
+
+    public Task<string> LenovoSetPowerModeAsync(string mode) =>
+        InvokeAsync<string>("lenovo_set_power_mode", new { mode });
+
+    public Task<bool> LenovoSetBatteryNightChargeAsync(bool enabled) =>
+        InvokeAsync<bool>("lenovo_set_battery_night_charge", new { enabled });
+
+    public Task<string> LenovoSetAlwaysOnUsbAsync(string mode) =>
+        InvokeAsync<string>("lenovo_set_always_on_usb", new { mode });
+
+    public Task<string> LenovoSetInstantBootAsync(string mode) =>
+        InvokeAsync<string>("lenovo_set_instant_boot", new { mode });
+
+    public Task<bool> LenovoSetFlipToBootAsync(bool enabled) =>
+        InvokeAsync<bool>("lenovo_set_flip_to_boot", new { enabled });
+
+    public Task<string> LenovoSetHybridModeAsync(string mode) =>
+        InvokeAsync<string>("lenovo_set_hybrid_mode", new { mode });
+
+    public Task<string> LenovoSetKeyboardBacklightAsync(string mode) =>
+        InvokeAsync<string>("lenovo_set_keyboard_backlight", new { mode });
+
+    public Task<bool> LenovoSetPanelLogoAsync(bool enabled) =>
+        InvokeAsync<bool>("lenovo_set_panel_logo", new { enabled });
+
+    public Task<bool> LenovoSetTouchpadLockAsync(bool enabled) =>
+        InvokeAsync<bool>("lenovo_set_touchpad_lock", new { enabled });
+
+    public Task<bool> LenovoSetFnLockAsync(bool enabled) =>
+        InvokeAsync<bool>("lenovo_set_fn_lock", new { enabled });
+
+    public Task<bool> LenovoSetWinKeyLockAsync(bool enabled) =>
+        InvokeAsync<bool>("lenovo_set_win_key_lock", new { enabled });
+
+    public Task<object> TurnOffMonitorsAsync() =>
+        InvokeAsync<object>("turn_off_monitors");
+
+    public Task<bool> SetMicrophoneMutedAsync(bool muted) =>
+        InvokeAsync<bool>("set_microphone_muted", new { muted });
+
+    public Task<string> DgpuRestartAsync() =>
+        InvokeAsync<string>("dgpu_restart");
+
+    public Task<uint> DgpuKillAppsAsync() =>
+        InvokeAsync<uint>("dgpu_kill_apps");
+
+    public Task<GpuOcStatusDto> LenovoSetGpuOcAsync(bool enabled, int coreDeltaMhz, int memoryDeltaMhz) =>
+        InvokeAsync<GpuOcStatusDto>("lenovo_set_gpu_oc", new
+        {
+            enabled,
+            core_delta_mhz = coreDeltaMhz,
+            memory_delta_mhz = memoryDeltaMhz
+        });
+
+    public Task<LenovoCustomModeState> GetLenovoCustomModeAsync() =>
+        InvokeAsync<LenovoCustomModeState>("get_lenovo_custom_mode");
+
+    public Task<LenovoCustomModeState> SaveApplyLenovoCustomModeAsync(LenovoCustomModeSavePayload state, bool applyNow) =>
+        InvokeAsync<LenovoCustomModeState>("save_apply_lenovo_custom_mode", new { state, apply_now = applyNow });
+
+    public Task<LenovoCustomModeState> LenovoDeleteCustomPresetAsync(string presetId) =>
+        InvokeAsync<LenovoCustomModeState>("lenovo_delete_custom_preset", new { preset_id = presetId });
 }

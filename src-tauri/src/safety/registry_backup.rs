@@ -70,7 +70,11 @@ fn run_reg(op: &str, args: &[&std::ffi::OsStr]) -> Result<(), CoreError> {
 
     let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
     let code = output.status.code().map_or(u32::MAX, |c| c as u32);
-    if stderr.to_lowercase().contains("access is denied") {
+    let stderr_lower = stderr.to_lowercase();
+    if stderr_lower.contains("access is denied")
+        || stderr_lower.contains("từ chối truy cập")
+        || stderr_lower.contains("拒绝访问")
+    {
         return Err(CoreError::PermissionDenied(format!("reg.exe {op}: {stderr}")));
     }
     Err(CoreError::Win32 {

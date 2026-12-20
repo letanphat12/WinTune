@@ -6,7 +6,7 @@
     xmlns:pages="using:WinTuneStudio.WinUI.Pages">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Spacing="14" MaxWidth="1120" Padding="0,0,0,16">
+        <StackPanel Spacing="14" MaxWidth="1160" Padding="0,0,0,20">
             <!-- Header -->
             <Grid ColumnSpacing="12">
                 <Grid.ColumnDefinitions>
@@ -14,8 +14,13 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Spacing="4">
-                    <TextBlock x:Name="TitleText" Text="Laptop &amp; Điều khiển OEM" Style="{StaticResource PageTitleStyle}" />
-                    <TextBlock x:Name="SubtitleText" Text="" Style="{StaticResource PageSubtitleStyle}" />
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock x:Name="TitleText" Text="Lenovo Legion" Style="{StaticResource PageTitleStyle}" />
+                        <Border CornerRadius="6" Padding="8,3" VerticalAlignment="Center" Background="{ThemeResource HeroAccentTintBrush}">
+                            <TextBlock x:Name="OemBadgeText" Text="--" Foreground="{ThemeResource HeroAccentBrush}" FontSize="11" FontWeight="SemiBold" />
+                        </Border>
+                    </StackPanel>
+                    <TextBlock x:Name="DeviceSpecsLineText" Text="--" Style="{StaticResource PageSubtitleStyle}" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                     <ProgressRing x:Name="LoadingRing" IsActive="False" Visibility="Collapsed" Width="22" Height="22" />
@@ -23,126 +28,481 @@
                 </StackPanel>
             </Grid>
 
-            <!-- Detected Hardware Summary -->
-            <Border Style="{StaticResource FluentCardStyle}">
+            <!-- ========================================================= -->
+            <!-- LENOVO LEGION / LOQ ROOT (Visible ONLY on Lenovo devices) -->
+            <!-- ========================================================= -->
+            <StackPanel x:Name="LenovoRootPanel" Spacing="14" Visibility="Collapsed">
+                <InfoBar
+                    x:Name="LenovoVantageWarning"
+                    IsOpen="False"
+                    IsClosable="True"
+                    Severity="Warning"
+                    Title="Lenovo Vantage / Legion Zone" />
+
+                <InfoBar
+                    x:Name="LenovoDriverWarning"
+                    IsOpen="False"
+                    IsClosable="True"
+                    Severity="Informational" />
+
+                <!-- 2-Column Dashboard Grid matching LLT Screenshots 1 & 2 -->
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="4">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock x:Name="DeviceModelText" Text="--" FontSize="16" FontWeight="SemiBold" />
-                            <Border CornerRadius="4" Padding="8,2" Background="{ThemeResource HeroAccentTintBrush}">
-                                <TextBlock x:Name="OemBadgeText" Text="--" Foreground="{ThemeResource HeroAccentBrush}" FontSize="11" FontWeight="SemiBold" />
+
+                    <!-- LEFT COLUMN: Power + Display -->
+                    <StackPanel Grid.Column="0" Spacing="16">
+                        <!-- NGUỒN (POWER) -->
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Name="LlSecPowerText" Text="Nguồn" Style="{StaticResource SectionTitleStyle}" FontSize="17" />
+
+                            <!-- Power Mode + Gear -->
+                            <Border x:Name="LlPowerModeCard" Style="{StaticResource FluentCardStyle}" Padding="14,12">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xEC4A;" FontSize="18" VerticalAlignment="Center" Foreground="{ThemeResource MutedTextBrush}" />
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LlPowerModeTitle" Text="Chế độ" FontWeight="SemiBold" FontSize="13.5" />
+                                        <TextBlock x:Name="LlPowerModeDesc" Text="" FontSize="11.5" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <Button x:Name="LlCustomGearBtn" Padding="8,6" Click="LlCustomGearBtn_Click" ToolTipService.ToolTip="Custom Mode Settings">
+                                            <FontIcon Glyph="&#xE713;" FontSize="14" />
+                                        </Button>
+                                        <ComboBox x:Name="LlPowerModeCombo" MinWidth="130" SelectedValuePath="Tag" SelectionChanged="LlPowerModeCombo_SelectionChanged">
+                                            <ComboBoxItem x:Name="LlModeQuietItem" Content="Quiet" Tag="Quiet" />
+                                            <ComboBoxItem x:Name="LlModeBalancedItem" Content="Balanced" Tag="Balanced" />
+                                            <ComboBoxItem x:Name="LlModePerfItem" Content="Performance" Tag="Performance" />
+                                            <ComboBoxItem x:Name="LlModeCustomItem" Content="Tùy Chỉnh" Tag="Custom" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- Battery Mode -->
+                            <Border x:Name="LlBatteryModeCard" Style="{StaticResource FluentCardStyle}" Padding="14,12">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xE83F;" FontSize="18" VerticalAlignment="Center" Foreground="{ThemeResource MutedTextBrush}" />
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LlBatModeTitle" Text="Chế độ Pin" FontWeight="SemiBold" FontSize="13.5" />
+                                        <TextBlock x:Name="LlBatModeDesc" Text="" FontSize="11.5" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ComboBox x:Name="LlBatModeCombo" Grid.Column="2" MinWidth="145" VerticalAlignment="Center" SelectedValuePath="Tag" SelectionChanged="LlBatModeCombo_SelectionChanged">
+                                        <ComboBoxItem x:Name="LlBatNormalItem" Content="Normal" Tag="Normal" />
+                                        <ComboBoxItem x:Name="LlBatConsItem" Content="Conservation" Tag="Conservation" />
+                                        <ComboBoxItem x:Name="LlBatRapidItem" Content="Rapid Charge" Tag="RapidCharge" />
+                                    </ComboBox>
+                                </Grid>
+                            </Border>
+
+                            <!-- Battery Night Charge -->
+                            <Border x:Name="LlNightChargeCard" Style="{StaticResource FluentCardStyle}" Padding="14,12">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xE708;" FontSize="18" VerticalAlignment="Center" Foreground="{ThemeResource MutedTextBrush}" />
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LlNightChargeTitle" Text="Sạc pin qua đêm" FontWeight="SemiBold" FontSize="13.5" />
+                                        <TextBlock x:Name="LlNightChargeDesc" Text="" FontSize="11.5" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ToggleSwitch x:Name="LlNightChargeToggle" Grid.Column="2" MinWidth="0" OnContent="" OffContent="" Toggled="LlNightChargeToggle_Toggled" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Always-On USB -->
+                            <Border x:Name="LlAlwaysUsbCard" Style="{StaticResource FluentCardStyle}" Padding="14,12">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xE88E;" FontSize="18" VerticalAlignment="Center" Foreground="{ThemeResource MutedTextBrush}" />
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LlAlwaysUsbTitle" Text="Luôn bật cổng USB" FontWeight="SemiBold" FontSize="13.5" />
+                                        <TextBlock x:Name="LlAlwaysUsbDesc" Text="" FontSize="11.5" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ComboBox x:Name="LlAlwaysUsbCombo" Grid.Column="2" MinWidth="135" VerticalAlignment="Center" SelectedValuePath="Tag" SelectionChanged="LlAlwaysUsbCombo_SelectionChanged">
+                                        <ComboBoxItem x:Name="LlUsbOffItem" Content="Off" Tag="Off" />
+                                        <ComboBoxItem x:Name="LlUsbSleepItem" Content="When Sleeping" Tag="OnWhenSleeping" />
+                                        <ComboBoxItem x:Name="LlUsbAlwaysItem" Content="Always" Tag="OnAlways" />
+                                    </ComboBox>
+                                </Grid>
+                            </Border>
+
+                            <!-- Instant Boot -->
+                            <Border x:Name="LlInstantBootCard" Style="{StaticResource FluentCardStyle}" Padding="14,12">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xE945;" FontSize="18" VerticalAlignment="Center" Foreground="{ThemeResource MutedTextBrush}" />
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LlInstantBootTitle" Text="Khởi động tức thì" FontWeight="SemiBold" FontSize="13.5" />
+                                        <TextBlock x:Name="LlInstantBootDesc" Text="" FontSize="11.5" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ComboBox x:Name="LlInstantBootCombo" Grid.Column="2" MinWidth="135" VerticalAlignment="Center" SelectedValuePath="Tag" SelectionChanged="LlInstantBootCombo_SelectionChanged">
+                                        <ComboBoxItem x:Name="LlIbOffItem" Content="Off" Tag="Off" />
+                                        <ComboBoxItem x:Name="LlIbAcItem" Content="AC Adapter" Tag="AcAdapter" />
+                                        <ComboBoxItem x:Name="LlIbPdItem" Content="USB-PD" Tag="UsbPowerDelivery" />
+                                        <ComboBoxItem x:Name="LlIbBothItem" Content="AC &amp; USB-PD" Tag="AcAdapterAndUsbPowerDelivery" />
+                                    </ComboBox>
+                                </Grid>
+                            </Border>
+
+                            <!-- Flip to Boot -->
+                            <Border x:Name="LlFlipBootCard" Style="{StaticResource FluentCardStyle}" Padding="14,12">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xE7E8;" FontSize="18" VerticalAlignment="Center" Foreground="{ThemeResource MutedTextBrush}" />
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LlFlipBootTitle" Text="Mở màn hình để khởi động" FontWeight="SemiBold" FontSize="13.5" />
+                                        <TextBlock x:Name="LlFlipBootDesc" Text="" FontSize="11.5" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ToggleSwitch x:Name="LlFlipBootToggle" Grid.Column="2" MinWidth="0" OnContent="" OffContent="" Toggled="LlFlipBootToggle_Toggled" />
+                                </Grid>
                             </Border>
                         </StackPanel>
-                        <TextBlock x:Name="DeviceSpecsLineText" Text="--" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+
+                        <!-- MÀN HÌNH (DISPLAY) -->
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Name="LlSecDisplayText" Text="Màn hình" Style="{StaticResource SectionTitleStyle}" FontSize="17" />
+
+                            <!-- Refresh Rate -->
+                            <Border Style="{StaticResource FluentCardStyle}" Padding="14,12">
+                                <StackPanel Spacing="8">
+                                    <Grid>
+                                        <TextBlock x:Name="DisplayTitleText" Text="Tần số quét màn hình" FontWeight="SemiBold" FontSize="13.5" />
+                                        <TextBlock x:Name="DisplayInfoText" Text="--" HorizontalAlignment="Right" FontSize="12.5" FontWeight="SemiBold" Foreground="{ThemeResource HeroAccentBrush}" />
+                                    </Grid>
+                                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                        <StackPanel x:Name="RefreshRatePanel" Orientation="Horizontal" Spacing="8" />
+                                    </ScrollViewer>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Panel Overdrive -->
+                            <Border x:Name="LlOverdriveCard" Style="{StaticResource FluentCardStyle}" Padding="14,12">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xEC4A;" FontSize="18" VerticalAlignment="Center" Foreground="{ThemeResource MutedTextBrush}" />
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LlOverdriveTitle" Text="Phản hồi nhanh" FontWeight="SemiBold" FontSize="13.5" />
+                                        <TextBlock x:Name="LlOverdriveDesc" Text="" FontSize="11.5" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ToggleSwitch x:Name="LenovoOverdriveToggle" Grid.Column="2" MinWidth="0" OnContent="" OffContent="" Toggled="LenovoOverdriveToggle_Toggled" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Turn Off All Monitors -->
+                            <Border Style="{StaticResource FluentCardStyle}" Padding="14,12">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xE7F4;" FontSize="18" VerticalAlignment="Center" Foreground="{ThemeResource MutedTextBrush}" />
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LlTurnOffTitle" Text="Tắt tất cả màn hình" FontWeight="SemiBold" FontSize="13.5" />
+                                        <TextBlock x:Name="LlTurnOffDesc" Text="" FontSize="11.5" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Button x:Name="LlTurnOffBtn" Grid.Column="2" Content="Tắt" MinWidth="84" VerticalAlignment="Center" Click="TurnOffMonitorsBtn_Click" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
                     </StackPanel>
-                    <TextBlock x:Name="DeviceRamText" Grid.Column="1" Text="--" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{ThemeResource MutedTextBrush}" />
+
+                    <!-- RIGHT COLUMN: Graphics + Other + Input Locks -->
+                    <StackPanel Grid.Column="1" Spacing="16">
+                        <!-- ĐỒ HỌA (GRAPHICS) -->
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Name="LlSecGraphicsText" Text="Đồ Họa" Style="{StaticResource SectionTitleStyle}" FontSize="17" />
+
+                            <!-- GPU Working Mode -->
+                            <Border x:Name="LlHybridCard" Style="{StaticResource FluentCardStyle}" Padding="14,12">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xE7F8;" FontSize="18" VerticalAlignment="Center" Foreground="{ThemeResource MutedTextBrush}" />
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LlGpuModeTitle" Text="Chế độ hoạt động của GPU" FontWeight="SemiBold" FontSize="13.5" />
+                                        <TextBlock x:Name="LlGpuModeDesc" Text="" FontSize="11.5" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ComboBox x:Name="LlHybridCombo" Grid.Column="2" MinWidth="145" VerticalAlignment="Center" SelectedValuePath="Tag" SelectionChanged="LlHybridCombo_SelectionChanged">
+                                        <ComboBoxItem x:Name="LlGpuHybridItem" Content="Hybrid" Tag="Hybrid" />
+                                        <ComboBoxItem x:Name="LlGpuIgpuItem" Content="Hybrid-iGPU Only" Tag="HybridIgpuOnly" />
+                                        <ComboBoxItem x:Name="LlGpuAutoItem" Content="Hybrid-Auto" Tag="HybridAuto" />
+                                        <ComboBoxItem x:Name="LlGpuDgpuItem" Content="dGPU Only" Tag="DgpuOnly" />
+                                    </ComboBox>
+                                </Grid>
+                            </Border>
+
+                            <!-- Discrete GPU Status & Deactivate -->
+                            <Border Style="{StaticResource FluentCardStyle}" Padding="14,12">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xE950;" FontSize="18" VerticalAlignment="Center" Foreground="{ThemeResource MutedTextBrush}" />
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LlDgpuTitle" Text="GPU rời" FontWeight="SemiBold" FontSize="13.5" />
+                                        <TextBlock x:Name="LlDgpuDesc" Text="" FontSize="11.5" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+                                            <Ellipse x:Name="LlDgpuDot" Width="8" Height="8" Fill="#64748B" VerticalAlignment="Center" />
+                                            <TextBlock x:Name="LlDgpuStatusText" Text="--" FontSize="12" FontWeight="SemiBold" />
+                                        </StackPanel>
+                                        <DropDownButton x:Name="LlDgpuDropBtn" Content="Ngắt kích hoạt" HorizontalAlignment="Right">
+                                            <DropDownButton.Flyout>
+                                                <MenuFlyout>
+                                                    <MenuFlyoutItem x:Name="LlDgpuRestartItem" Text="Restart dGPU" Click="LlDgpuRestart_Click" />
+                                                    <MenuFlyoutItem x:Name="LlDgpuKillItem" Text="Kill dGPU Apps" Click="LlDgpuKill_Click" />
+                                                </MenuFlyout>
+                                            </DropDownButton.Flyout>
+                                        </DropDownButton>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- GPU Overclock -->
+                            <Border x:Name="LlGpuOcCard" Style="{StaticResource FluentCardStyle}" Padding="14,12">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xE9D9;" FontSize="18" VerticalAlignment="Center" Foreground="{ThemeResource MutedTextBrush}" />
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LlGpuOcTitle" Text="Ép xung GPU" FontWeight="SemiBold" FontSize="13.5" />
+                                        <TextBlock x:Name="LlGpuOcDesc" Text="" FontSize="11.5" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <ToggleSwitch x:Name="LlGpuOcToggle" MinWidth="0" OnContent="" OffContent="" Toggled="LlGpuOcToggle_Toggled" />
+                                        <Button x:Name="LlGpuOcGearBtn" Padding="8,6" Click="LlGpuOcGearBtn_Click">
+                                            <FontIcon Glyph="&#xE713;" FontSize="14" />
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- KHÁC (OTHER) -->
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Name="LlSecOtherText" Text="Khác" Style="{StaticResource SectionTitleStyle}" FontSize="17" />
+
+                            <!-- Microphone -->
+                            <Border x:Name="LlMicCard" Style="{StaticResource FluentCardStyle}" Padding="14,12">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xE720;" FontSize="18" VerticalAlignment="Center" Foreground="{ThemeResource MutedTextBrush}" />
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LlMicTitle" Text="Micrô" FontWeight="SemiBold" FontSize="13.5" />
+                                        <TextBlock x:Name="LlMicDesc" Text="" FontSize="11.5" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ToggleSwitch x:Name="LlMicToggle" Grid.Column="2" MinWidth="0" OnContent="" OffContent="" Toggled="LlMicToggle_Toggled" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Keyboard Backlight -->
+                            <Border x:Name="LlKbdLightCard" Style="{StaticResource FluentCardStyle}" Padding="14,12">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xE765;" FontSize="18" VerticalAlignment="Center" Foreground="{ThemeResource MutedTextBrush}" />
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LlKbdLightTitle" Text="Đèn nền bàn phím" FontWeight="SemiBold" FontSize="13.5" />
+                                        <TextBlock x:Name="LlKbdLightDesc" Text="" FontSize="11.5" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ComboBox x:Name="LlKbdLightCombo" Grid.Column="2" MinWidth="120" VerticalAlignment="Center" SelectedValuePath="Tag" SelectionChanged="LlKbdLightCombo_SelectionChanged">
+                                        <ComboBoxItem x:Name="LlLightOffItem" Content="Off" Tag="Off" />
+                                        <ComboBoxItem x:Name="LlLightLowItem" Content="Low" Tag="Low" />
+                                        <ComboBoxItem x:Name="LlLightHighItem" Content="High" Tag="High" />
+                                    </ComboBox>
+                                </Grid>
+                            </Border>
+
+                            <!-- Panel Logo Light -->
+                            <Border x:Name="LlPanelLogoCard" Style="{StaticResource FluentCardStyle}" Padding="14,12">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xEA80;" FontSize="18" VerticalAlignment="Center" Foreground="{ThemeResource MutedTextBrush}" />
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LlPanelLogoTitle" Text="Đèn logo" FontWeight="SemiBold" FontSize="13.5" />
+                                        <TextBlock x:Name="LlPanelLogoDesc" Text="" FontSize="11.5" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ToggleSwitch x:Name="LlPanelLogoToggle" Grid.Column="2" MinWidth="0" OnContent="" OffContent="" Toggled="LlPanelLogoToggle_Toggled" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- KHÓA PHÍM & TOUCHPAD (Screenshot 2) -->
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Name="LlSecLocksText" Text="Khóa phím &amp; Touchpad" Style="{StaticResource SectionTitleStyle}" FontSize="17" />
+
+                            <Border x:Name="LlTpLockCard" Style="{StaticResource FluentCardStyle}" Padding="14,12">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xEFA5;" FontSize="18" VerticalAlignment="Center" Foreground="{ThemeResource MutedTextBrush}" />
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LlTpLockTitle" Text="Khóa Touchpad" FontWeight="SemiBold" FontSize="13.5" />
+                                        <TextBlock x:Name="LlTpLockDesc" Text="" FontSize="11.5" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ToggleSwitch x:Name="LlTpLockToggle" Grid.Column="2" MinWidth="0" OnContent="" OffContent="" Toggled="LlTpLockToggle_Toggled" />
+                                </Grid>
+                            </Border>
+
+                            <Border x:Name="LlFnLockCard" Style="{StaticResource FluentCardStyle}" Padding="14,12">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xE765;" FontSize="18" VerticalAlignment="Center" Foreground="{ThemeResource MutedTextBrush}" />
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LlFnLockTitle" Text="Khóa phím Fn" FontWeight="SemiBold" FontSize="13.5" />
+                                        <TextBlock x:Name="LlFnLockDesc" Text="" FontSize="11.5" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ToggleSwitch x:Name="LlFnLockToggle" Grid.Column="2" MinWidth="0" OnContent="" OffContent="" Toggled="LlFnLockToggle_Toggled" />
+                                </Grid>
+                            </Border>
+
+                            <Border x:Name="LlWinLockCard" Style="{StaticResource FluentCardStyle}" Padding="14,12">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xE765;" FontSize="18" VerticalAlignment="Center" Foreground="{ThemeResource MutedTextBrush}" />
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LlWinLockTitle" Text="Khóa phím Windows" FontWeight="SemiBold" FontSize="13.5" />
+                                        <TextBlock x:Name="LlWinLockDesc" Text="" FontSize="11.5" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ToggleSwitch x:Name="LlWinLockToggle" Grid.Column="2" MinWidth="0" OnContent="" OffContent="" Toggled="LlWinLockToggle_Toggled" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
                 </Grid>
-            </Border>
+            </StackPanel>
 
-            <!-- Universal Display Refresh Rate -->
-            <Border Style="{StaticResource FluentCardStyle}">
-                <StackPanel Spacing="10">
-                    <Grid>
-                        <TextBlock x:Name="DisplayTitleText" Text="Tần số quét màn hình" Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock x:Name="DisplayInfoText" Text="--" HorizontalAlignment="Right" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource HeroAccentBrush}" />
-                    </Grid>
-                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-                        <StackPanel x:Name="RefreshRatePanel" Orientation="Horizontal" Spacing="8" />
-                    </ScrollViewer>
-                </StackPanel>
-            </Border>
-
-            <!-- Lenovo Legion / LOQ Native Card -->
-            <Border Style="{StaticResource FluentCardStyle}">
-                <StackPanel Spacing="12">
-                    <Grid ColumnSpacing="10">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock x:Name="LenovoTitleText" Text="Lenovo Legion / LOQ" Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock x:Name="LenovoStatusText" Grid.Column="1" Text="" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" MaxWidth="420" TextAlignment="Right" />
-                    </Grid>
-
-                    <StackPanel Spacing="6">
-                        <TextBlock x:Name="LenovoBatLabel" Text="" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" />
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button x:Name="LenovoBatNormalBtn" Content="Normal" Tag="Normal" Click="LenovoBatBtn_Click" />
-                            <Button x:Name="LenovoBatConsBtn" Content="Conservation" Tag="Conservation" Click="LenovoBatBtn_Click" />
-                            <Button x:Name="LenovoBatRapidBtn" Content="Rapid Charge" Tag="RapidCharge" Click="LenovoBatBtn_Click" />
-                        </StackPanel>
-                    </StackPanel>
-
-                    <StackPanel Spacing="6">
-                        <TextBlock x:Name="LenovoThermalLabel" Text="" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" />
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button x:Name="LenovoQuietBtn" Content="Quiet" Tag="Quiet" Click="LenovoThermalBtn_Click" />
-                            <Button x:Name="LenovoBalancedBtn" Content="Balanced" Tag="Balanced" Click="LenovoThermalBtn_Click" />
-                            <Button x:Name="LenovoPerfBtn" Content="Performance" Tag="Performance" Click="LenovoThermalBtn_Click" />
-                        </StackPanel>
-                    </StackPanel>
-
-                    <ToggleSwitch x:Name="LenovoOverdriveToggle" Header="Panel Overdrive" Toggled="LenovoOverdriveToggle_Toggled" />
-                </StackPanel>
-            </Border>
-
-            <!-- ASUS ROG / TUF Native Card -->
-            <Border Style="{StaticResource FluentCardStyle}">
-                <StackPanel Spacing="12">
-                    <Grid ColumnSpacing="10">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock x:Name="AsusTitleText" Text="ASUS ROG / TUF" Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock x:Name="AsusStatusText" Grid.Column="1" Text="" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" MaxWidth="420" TextAlignment="Right" />
-                    </Grid>
-
-                    <StackPanel Spacing="6">
+            <!-- ===================================================== -->
+            <!-- ASUS ROG / TUF ROOT (Visible ONLY on ASUS devices)    -->
+            <!-- ===================================================== -->
+            <StackPanel x:Name="AsusRootPanel" Spacing="14" Visibility="Collapsed">
+                <Border Style="{StaticResource FluentCardStyle}">
+                    <StackPanel Spacing="10">
                         <Grid>
-                            <TextBlock x:Name="AsusBatLimitLabel" Text="" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" />
-                            <TextBlock x:Name="AsusBatLimitValueText" Text="80%" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold" />
+                            <TextBlock x:Name="AsusDisplayTitleText" Text="Tần số quét màn hình" Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock x:Name="AsusDisplayInfoText" Text="--" HorizontalAlignment="Right" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource HeroAccentBrush}" />
                         </Grid>
-                        <Grid ColumnSpacing="12">
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                            <StackPanel x:Name="AsusRefreshRatePanel" Orientation="Horizontal" Spacing="8" />
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource FluentCardStyle}">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnSpacing="10">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <Slider
-                                x:Name="AsusBatLimitSlider"
-                                Minimum="40"
-                                Maximum="100"
-                                StepFrequency="1"
-                                TickFrequency="10"
-                                Value="80"
-                                ValueChanged="AsusBatLimitSlider_ValueChanged" />
-                            <Button x:Name="AsusApplyLimitBtn" Grid.Column="1" Content="Apply Limit" Click="AsusApplyLimitBtn_Click" VerticalAlignment="Center" />
+                            <TextBlock x:Name="AsusTitleText" Text="ASUS ROG / TUF" Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock x:Name="AsusStatusText" Grid.Column="1" Text="" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" MaxWidth="420" TextAlignment="Right" />
                         </Grid>
-                    </StackPanel>
 
-                    <StackPanel Spacing="6">
-                        <TextBlock x:Name="AsusPerfLabel" Text="" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" />
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button x:Name="AsusSilentBtn" Content="Silent" Tag="Silent" Click="AsusPerfBtn_Click" />
-                            <Button x:Name="AsusBalancedBtn" Content="Balanced" Tag="Balanced" Click="AsusPerfBtn_Click" />
-                            <Button x:Name="AsusTurboBtn" Content="Turbo" Tag="Turbo" Click="AsusPerfBtn_Click" />
+                        <StackPanel Spacing="6">
+                            <Grid>
+                                <TextBlock x:Name="AsusBatLimitLabel" Text="" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" />
+                                <TextBlock x:Name="AsusBatLimitValueText" Text="80%" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold" />
+                            </Grid>
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Slider
+                                    x:Name="AsusBatLimitSlider"
+                                    Minimum="40"
+                                    Maximum="100"
+                                    StepFrequency="1"
+                                    TickFrequency="10"
+                                    Value="80"
+                                    ValueChanged="AsusBatLimitSlider_ValueChanged" />
+                                <Button x:Name="AsusApplyLimitBtn" Grid.Column="1" Content="Apply Limit" Click="AsusApplyLimitBtn_Click" VerticalAlignment="Center" />
+                            </Grid>
+                        </StackPanel>
+
+                        <StackPanel Spacing="6">
+                            <TextBlock x:Name="AsusPerfLabel" Text="" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="AsusSilentBtn" Content="Silent" Tag="Silent" Click="AsusPerfBtn_Click" />
+                                <Button x:Name="AsusBalancedBtn" Content="Balanced" Tag="Balanced" Click="AsusPerfBtn_Click" />
+                                <Button x:Name="AsusTurboBtn" Content="Turbo" Tag="Turbo" Click="AsusPerfBtn_Click" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="28">
+                            <ToggleSwitch x:Name="AsusEcoToggle" Header="GPU Eco Mode" Toggled="AsusEcoToggle_Toggled" />
+                            <ToggleSwitch x:Name="AsusOverdriveToggle" Header="Panel Overdrive" Toggled="AsusOverdriveToggle_Toggled" />
                         </StackPanel>
                     </StackPanel>
+                </Border>
+            </StackPanel>
 
-                    <StackPanel Orientation="Horizontal" Spacing="28">
-                        <ToggleSwitch x:Name="AsusEcoToggle" Header="GPU Eco Mode" Toggled="AsusEcoToggle_Toggled" />
-                        <ToggleSwitch x:Name="AsusOverdriveToggle" Header="Panel Overdrive" Toggled="AsusOverdriveToggle_Toggled" />
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-
-            <!-- OEM Alternative Hub -->
-            <Border Style="{StaticResource FluentCardStyle}">
-                <StackPanel Spacing="12">
+            <!-- OEM Companion Hub (Filtered strictly to matching OEM + universal tools) -->
+            <Border x:Name="HubCard" Style="{StaticResource FluentCardStyle}" Visibility="Collapsed">
+                <StackPanel Spacing="10">
                     <StackPanel Spacing="2">
                         <TextBlock x:Name="HubTitleText" Text="OEM Alternative Hub" Style="{StaticResource SectionTitleStyle}" />
                         <TextBlock x:Name="HubSubtitleText" Text="" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
@@ -159,15 +519,13 @@
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Spacing="3">
                                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                                <TextBlock Text="{x:Bind Entry.Name}" FontWeight="SemiBold" FontSize="14" />
+                                                <TextBlock Text="{x:Bind Entry.Name}" FontWeight="SemiBold" FontSize="13.5" />
                                                 <Border CornerRadius="4" Padding="6,2" Background="{ThemeResource HeroAccentTintBrush}">
                                                     <TextBlock Text="{x:Bind Entry.Oem}" Foreground="{ThemeResource HeroAccentBrush}" FontSize="11" FontWeight="SemiBold" />
                                                 </Border>
                                             </StackPanel>
                                             <TextBlock Text="{x:Bind DescriptionDisplay}" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
-                                            <TextBlock Text="{x:Bind Entry.Url}" FontSize="11" Foreground="{ThemeResource MutedTextBrush}" TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
-
                                         <Button
                                             Grid.Column="1"
                                             Content="{x:Bind InstallLabel}"

@@ -695,3 +695,302 @@ public sealed class OemHardwareStatus
     [JsonPropertyName("recommended_tools")]
     public List<OemToolEntry> RecommendedTools { get; set; } = new();
 }
+
+// --- Lenovo Legion / LOQ Full Native DTOs (LLT Parity) ---
+
+public sealed class DgpuStatusDto
+{
+    [JsonPropertyName("available")]
+    public bool Available { get; set; }
+
+    [JsonPropertyName("state")]
+    public string State { get; set; } = "Unknown";
+
+    [JsonPropertyName("pstate")]
+    public string? Pstate { get; set; }
+
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    [JsonPropertyName("device_id")]
+    public string? DeviceId { get; set; }
+
+    [JsonPropertyName("temperature_c")]
+    public int? TemperatureC { get; set; }
+
+    [JsonPropertyName("power_w")]
+    public string? PowerW { get; set; }
+
+    [JsonPropertyName("active_apps")]
+    public List<string> ActiveApps { get; set; } = new();
+}
+
+public sealed class GpuOcStatusDto
+{
+    [JsonPropertyName("supported")]
+    public bool Supported { get; set; }
+
+    [JsonPropertyName("enabled")]
+    public bool Enabled { get; set; }
+
+    [JsonPropertyName("core_delta_mhz")]
+    public int CoreDeltaMhz { get; set; }
+
+    [JsonPropertyName("memory_delta_mhz")]
+    public int MemoryDeltaMhz { get; set; }
+
+    [JsonPropertyName("max_core_delta_mhz")]
+    public int MaxCoreDeltaMhz { get; set; } = 500;
+
+    [JsonPropertyName("max_memory_delta_mhz")]
+    public int MaxMemoryDeltaMhz { get; set; } = 1500;
+
+    [JsonPropertyName("message")]
+    public string? Message { get; set; }
+}
+
+public sealed class LenovoFullStatus
+{
+    [JsonPropertyName("is_lenovo")]
+    public bool IsLenovo { get; set; }
+
+    [JsonPropertyName("model_name")]
+    public string ModelName { get; set; } = string.Empty;
+
+    [JsonPropertyName("manufacturer")]
+    public string Manufacturer { get; set; } = string.Empty;
+
+    [JsonPropertyName("power_mode_supported")]
+    public bool PowerModeSupported { get; set; }
+
+    [JsonPropertyName("power_mode")]
+    public string? PowerMode { get; set; }
+
+    [JsonPropertyName("custom_mode_supported")]
+    public bool CustomModeSupported { get; set; }
+
+    [JsonPropertyName("battery_mode_supported")]
+    public bool BatteryModeSupported { get; set; }
+
+    [JsonPropertyName("battery_mode")]
+    public string? BatteryMode { get; set; }
+
+    [JsonPropertyName("battery_night_charge_supported")]
+    public bool BatteryNightChargeSupported { get; set; }
+
+    [JsonPropertyName("battery_night_charge")]
+    public bool? BatteryNightCharge { get; set; }
+
+    [JsonPropertyName("always_on_usb_supported")]
+    public bool AlwaysOnUsbSupported { get; set; }
+
+    [JsonPropertyName("always_on_usb")]
+    public string? AlwaysOnUsb { get; set; }
+
+    [JsonPropertyName("instant_boot_supported")]
+    public bool InstantBootSupported { get; set; }
+
+    [JsonPropertyName("instant_boot")]
+    public string? InstantBoot { get; set; }
+
+    [JsonPropertyName("flip_to_boot_supported")]
+    public bool FlipToBootSupported { get; set; }
+
+    [JsonPropertyName("flip_to_boot")]
+    public bool? FlipToBoot { get; set; }
+
+    [JsonPropertyName("overdrive_supported")]
+    public bool OverdriveSupported { get; set; }
+
+    [JsonPropertyName("overdrive_enabled")]
+    public bool? OverdriveEnabled { get; set; }
+
+    [JsonPropertyName("display")]
+    public DisplayRefreshInfo? Display { get; set; }
+
+    [JsonPropertyName("hybrid_mode_supported")]
+    public bool HybridModeSupported { get; set; }
+
+    [JsonPropertyName("hybrid_mode")]
+    public string? HybridMode { get; set; }
+
+    [JsonPropertyName("dgpu_supported_modes")]
+    public List<string> DgpuSupportedModes { get; set; } = new();
+
+    [JsonPropertyName("dgpu")]
+    public DgpuStatusDto Dgpu { get; set; } = new();
+
+    [JsonPropertyName("gpu_oc")]
+    public GpuOcStatusDto GpuOc { get; set; } = new();
+
+    [JsonPropertyName("mic_supported")]
+    public bool MicSupported { get; set; }
+
+    [JsonPropertyName("mic_muted")]
+    public bool? MicMuted { get; set; }
+
+    [JsonPropertyName("keyboard_backlight_supported")]
+    public bool KeyboardBacklightSupported { get; set; }
+
+    [JsonPropertyName("keyboard_backlight")]
+    public string? KeyboardBacklight { get; set; }
+
+    [JsonPropertyName("panel_logo_supported")]
+    public bool PanelLogoSupported { get; set; }
+
+    [JsonPropertyName("panel_logo_enabled")]
+    public bool? PanelLogoEnabled { get; set; }
+
+    [JsonPropertyName("touchpad_lock_supported")]
+    public bool TouchpadLockSupported { get; set; }
+
+    [JsonPropertyName("touchpad_locked")]
+    public bool? TouchpadLocked { get; set; }
+
+    [JsonPropertyName("fn_lock_supported")]
+    public bool FnLockSupported { get; set; }
+
+    [JsonPropertyName("fn_locked")]
+    public bool? FnLocked { get; set; }
+
+    [JsonPropertyName("win_key_lock_supported")]
+    public bool WinKeyLockSupported { get; set; }
+
+    [JsonPropertyName("win_key_locked")]
+    public bool? WinKeyLocked { get; set; }
+
+    [JsonPropertyName("vantage_running")]
+    public bool VantageRunning { get; set; }
+
+    [JsonPropertyName("legion_zone_running")]
+    public bool LegionZoneRunning { get; set; }
+
+    [JsonPropertyName("message")]
+    public string? Message { get; set; }
+}
+
+public sealed class StepperValueDto
+{
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = string.Empty;
+
+    [JsonPropertyName("value")]
+    public int Value { get; set; }
+
+    [JsonPropertyName("min")]
+    public int Min { get; set; }
+
+    [JsonPropertyName("max")]
+    public int Max { get; set; }
+
+    [JsonPropertyName("step")]
+    public int Step { get; set; } = 1;
+
+    [JsonPropertyName("default_value")]
+    public int? DefaultValue { get; set; }
+
+    [JsonPropertyName("steps")]
+    public List<int> Steps { get; set; } = new();
+
+    [JsonPropertyName("unit")]
+    public string Unit { get; set; } = "W";
+}
+
+public sealed class FanTableDataDto
+{
+    [JsonPropertyName("fan_id")]
+    public byte FanId { get; set; }
+
+    [JsonPropertyName("sensor_id")]
+    public byte SensorId { get; set; }
+
+    [JsonPropertyName("label")]
+    public string Label { get; set; } = string.Empty;
+
+    [JsonPropertyName("temps")]
+    public List<ushort> Temps { get; set; } = new();
+
+    [JsonPropertyName("speeds")]
+    public List<ushort> Speeds { get; set; } = new();
+}
+
+public sealed class LenovoCustomPresetDto
+{
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = string.Empty;
+
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = string.Empty;
+
+    [JsonPropertyName("values")]
+    public Dictionary<string, int> Values { get; set; } = new();
+
+    [JsonPropertyName("fan_levels")]
+    public List<ushort> FanLevels { get; set; } = new();
+
+    [JsonPropertyName("fan_full_speed")]
+    public bool FanFullSpeed { get; set; }
+}
+
+public sealed class LenovoModeDefaultsDto
+{
+    [JsonPropertyName("mode")]
+    public string Mode { get; set; } = string.Empty;
+
+    [JsonPropertyName("values")]
+    public Dictionary<string, int> Values { get; set; } = new();
+}
+
+public sealed class LenovoCustomModeState
+{
+    [JsonPropertyName("supported")]
+    public bool Supported { get; set; }
+
+    [JsonPropertyName("is_v2")]
+    public bool IsV2 { get; set; }
+
+    [JsonPropertyName("active_preset_id")]
+    public string ActivePresetId { get; set; } = string.Empty;
+
+    [JsonPropertyName("presets")]
+    public List<LenovoCustomPresetDto> Presets { get; set; } = new();
+
+    [JsonPropertyName("capabilities")]
+    public List<StepperValueDto> Capabilities { get; set; } = new();
+
+    [JsonPropertyName("fan_min_levels")]
+    public List<ushort> FanMinLevels { get; set; } = new();
+
+    [JsonPropertyName("fan_default_levels")]
+    public List<ushort> FanDefaultLevels { get; set; } = new();
+
+    [JsonPropertyName("fan_temps")]
+    public List<ushort> FanTemps { get; set; } = new();
+
+    [JsonPropertyName("fan_tables")]
+    public List<FanTableDataDto> FanTables { get; set; } = new();
+
+    [JsonPropertyName("fan_full_speed")]
+    public bool FanFullSpeed { get; set; }
+
+    [JsonPropertyName("mode_defaults")]
+    public List<LenovoModeDefaultsDto> ModeDefaults { get; set; } = new();
+
+    [JsonPropertyName("vantage_running")]
+    public bool VantageRunning { get; set; }
+
+    [JsonPropertyName("legion_zone_running")]
+    public bool LegionZoneRunning { get; set; }
+
+    [JsonPropertyName("message")]
+    public string? Message { get; set; }
+}
+
+public sealed class LenovoCustomModeSavePayload
+{
+    [JsonPropertyName("active_preset_id")]
+    public string ActivePresetId { get; set; } = string.Empty;
+
+    [JsonPropertyName("presets")]
+    public List<LenovoCustomPresetDto> Presets { get; set; } = new();
+}

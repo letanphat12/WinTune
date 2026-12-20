@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="WinTuneStudio.WinUI.Windows.LenovoCustomModeWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Custom Mode Settings">
+
+    <Grid x:Name="RootGrid" RowSpacing="0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Title bar -->
+        <Grid x:Name="CustomTitleBar" Grid.Row="0" Padding="16,0,140,0" Background="Transparent">
+            <TextBlock x:Name="WindowTitleText" Text="Cài đặt Chế độ Tùy Chỉnh" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- Top Preset Bar -->
+        <Border Grid.Row="1" Padding="20,12" BorderBrush="{ThemeResource CardStrokeBrush}" BorderThickness="0,1,0,1">
+            <Grid ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="PresetLabelText" Text="Thiết lập đang được sử dụng" VerticalAlignment="Center" FontSize="13" />
+                <ComboBox x:Name="PresetCombo" Grid.Column="1" HorizontalAlignment="Stretch" DisplayMemberPath="Name" SelectionChanged="PresetCombo_SelectionChanged" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                    <Button x:Name="RenamePresetBtn" Padding="10,6" Click="RenamePresetBtn_Click">
+                        <FontIcon Glyph="&#xE70F;" FontSize="13" />
+                    </Button>
+                    <Button x:Name="DeletePresetBtn" Padding="10,6" Click="DeletePresetBtn_Click">
+                        <FontIcon Glyph="&#xE74D;" FontSize="13" />
+                    </Button>
+                    <Button x:Name="AddPresetBtn" Style="{ThemeResource AccentButtonStyle}" Click="AddPresetBtn_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE710;" FontSize="12" />
+                            <TextBlock x:Name="AddPresetText" Text="Thêm" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Main Split: Left Tabs + Right Content -->
+        <Grid Grid.Row="2" Padding="16,12" ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="168" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Vertical Tab Rail -->
+            <StackPanel Spacing="6">
+                <Button x:Name="TabCpuBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" Click="TabBtn_Click" Tag="CPU">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <FontIcon Glyph="&#xE950;" FontSize="14" />
+                        <TextBlock x:Name="TabCpuText" Text="CPU" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="TabGpuBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" Click="TabBtn_Click" Tag="GPU">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <FontIcon Glyph="&#xE7F8;" FontSize="14" />
+                        <TextBlock x:Name="TabGpuText" Text="GPU" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="TabFanBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" Click="TabBtn_Click" Tag="Fan">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <FontIcon Glyph="&#xE9CA;" FontSize="14" />
+                        <TextBlock x:Name="TabFanText" Text="Quạt" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="TabAdvBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" Click="TabBtn_Click" Tag="Adv">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <FontIcon Glyph="&#xE90F;" FontSize="14" />
+                        <TextBlock x:Name="TabAdvText" Text="Nâng cao" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <!-- Right Panel -->
+            <Grid Grid.Column="1">
+                <ProgressRing x:Name="LoadingRing" IsActive="True" Width="32" Height="32" HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+                <ScrollViewer x:Name="ContentScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed">
+                    <StackPanel Spacing="10" Padding="0,0,6,12">
+                        <InfoBar x:Name="StatusInfoBar" IsOpen="False" IsClosable="True" />
+
+                        <!-- CPU Sliders -->
+                        <StackPanel x:Name="CpuPanel" Spacing="10" />
+
+                        <!-- GPU Sliders -->
+                        <StackPanel x:Name="GpuPanel" Spacing="10" Visibility="Collapsed" />
+
+                        <!-- Fan Curve + Full Speed -->
+                        <StackPanel x:Name="FanPanel" Spacing="12" Visibility="Collapsed">
+                            <Border Style="{StaticResource FluentCardStyle}">
+                                <StackPanel Spacing="10">
+                                    <TextBlock x:Name="FanCurveTitleText" Text="Cài đặt tốc độ quạt" FontSize="15" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="FanCurveDescText" Text="" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="52" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Stretch" Height="210">
+                                            <TextBlock Text="100%" FontSize="11" Foreground="{ThemeResource MutedTextBrush}" Margin="0,0,0,22" />
+                                            <TextBlock Text="80%" FontSize="11" Foreground="{ThemeResource MutedTextBrush}" Margin="0,0,0,22" />
+                                            <TextBlock Text="60%" FontSize="11" Foreground="{ThemeResource MutedTextBrush}" Margin="0,0,0,22" />
+                                            <TextBlock Text="40%" FontSize="11" Foreground="{ThemeResource MutedTextBrush}" Margin="0,0,0,22" />
+                                            <TextBlock Text="20%" FontSize="11" Foreground="{ThemeResource MutedTextBrush}" />
+                                        </StackPanel>
+                                        <Grid Grid.Column="1" Height="210">
+                                            <Canvas x:Name="FanCanvas" Height="175" VerticalAlignment="Top" SizeChanged="FanCanvas_SizeChanged" />
+                                            <Grid x:Name="FanSlidersGrid" Height="210" VerticalAlignment="Top" />
+                                        </Grid>
+                                    </Grid>
+
+                                    <Button x:Name="FanResetBtn" HorizontalAlignment="Right" Click="FanResetBtn_Click">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <FontIcon Glyph="&#xE72C;" FontSize="12" />
+                                            <TextBlock x:Name="FanResetText" Text="Mặc định" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource FluentCardStyle}">
+                                <Grid ColumnSpacing="14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Spacing="4">
+                                        <TextBlock x:Name="FanFullTitleText" Text="Tốc độ quạt tối đa" FontSize="14" FontWeight="SemiBold" />
+                                        <TextBlock x:Name="FanFullWarnText" Text="" FontSize="11.5" Foreground="#F59E0B" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ToggleSwitch x:Name="FanFullSpeedToggle" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" VerticalAlignment="Center" Toggled="FanFullSpeedToggle_Toggled" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Advanced -->
+                        <StackPanel x:Name="AdvPanel" Spacing="10" Visibility="Collapsed">
+                            <Border Style="{StaticResource FluentCardStyle}">
+                                <StackPanel Spacing="6">
+                                    <TextBlock x:Name="AdvTitleText" Text="Thông tin &amp; Tải mặc định Firmware" FontSize="15" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="AdvDescText" Text="" FontSize="12" Foreground="{ThemeResource MutedTextBrush}" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="AdvProtocolText" Text="" FontSize="11.5" Foreground="{ThemeResource MutedTextBrush}" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+
+        <!-- Bottom Action Bar -->
+        <Border Grid.Row="3" Padding="20,12" BorderBrush="{ThemeResource CardStrokeBrush}" BorderThickness="0,1,0,0">
+            <Grid>
+                <DropDownButton x:Name="LoadDefaultsDropBtn" Content="Tải">
+                    <DropDownButton.Flyout>
+                        <MenuFlyout>
+                            <MenuFlyoutItem x:Name="LoadQuietItem" Text="Quiet" Tag="Quiet" Click="LoadDefaults_Click" />
+                            <MenuFlyoutItem x:Name="LoadBalancedItem" Text="Balanced" Tag="Balanced" Click="LoadDefaults_Click" />
+                            <MenuFlyoutItem x:Name="LoadPerfItem" Text="Performance" Tag="Performance" Click="LoadDefaults_Click" />
+                            <MenuFlyoutSeparator />
+                            <MenuFlyoutItem x:Name="LoadFirmwareItem" Text="Firmware Default" Tag="Default" Click="LoadDefaults_Click" />
+                        </MenuFlyout>
+                    </DropDownButton.Flyout>
+                </DropDownButton>
+
+                <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                    <Button x:Name="SaveBtn" Content="Lưu" MinWidth="96" Click="SaveBtn_Click" />
+                    <Button x:Name="SaveCloseBtn" Content="Lưu &amp; Đóng" MinWidth="124" Style="{ThemeResource AccentButtonStyle}" Click="SaveCloseBtn_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

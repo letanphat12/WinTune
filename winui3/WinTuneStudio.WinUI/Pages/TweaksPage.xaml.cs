@@ -267,9 +267,9 @@ public sealed partial class TweaksPage : Page
     {
         try
         {
-            var picker = new Windows.Storage.Pickers.FileOpenPicker();
+            var picker = new global::Windows.Storage.Pickers.FileOpenPicker();
             picker.FileTypeFilter.Add(".exe");
-            picker.SuggestedStartLocation = Windows.Storage.Pickers.PickerLocationId.ComputerFolder;
+            picker.SuggestedStartLocation = global::Windows.Storage.Pickers.PickerLocationId.ComputerFolder;
             if (MainWindow.MainWindowHandle != IntPtr.Zero)
             {
                 WinRT.Interop.InitializeWithWindow.Initialize(picker, MainWindow.MainWindowHandle);

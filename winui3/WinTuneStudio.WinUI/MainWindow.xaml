@@ -60,7 +60,7 @@
                         <FontIcon Glyph="&#xE71D;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="NavHardware" Content="Laptop &amp; OEM" Tag="Hardware">
+                <NavigationViewItem x:Name="NavHardware" Content="Laptop &amp; OEM" Tag="Hardware" Visibility="Collapsed">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE7F8;" />
                     </NavigationViewItem.Icon>

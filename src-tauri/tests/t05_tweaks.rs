@@ -531,3 +531,59 @@ fn t05_rollback_session_restores_initial_state() {
 
     assert_eq!(power.active_guid(), initial_power);
 }
+
+#[test]
+fn t05_moderate_tweak_succeeds_when_parent_key_missing_on_export() {
+    struct MissingKeyRegBackup;
+    impl RegistryBackupProvider for MissingKeyRegBackup {
+        fn export_key(&self, _key_path: &str, _dest_reg_file: &Path) -> Result<(), CoreError> {
+            Err(CoreError::Win32 {
+                api: "reg.exe export".to_string(),
+                code: 1,
+                message: "ERROR: The system was unable to find the specified registry key or value."
+                    .to_string(),
+            })
+        }
+
+        fn import_file(&self, _reg_file: &Path) -> Result<(), CoreError> {
+            Ok(())
+        }
+    }
+
+    struct OkRp;
+    impl RestorePointProvider for OkRp {
+        fn create_restore_point(&self, description: &str) -> Result<RestorePointResult, CoreError> {
+            Ok(RestorePointResult::success(description))
+        }
+    }
+
+    let dir = TempDir::new().unwrap();
+    let paths = AppPaths::from_root(dir.path().to_path_buf());
+    paths.ensure_dirs().unwrap();
+    let safety = SafetyManager::new(paths, MissingKeyRegBackup, OkRp);
+    let reg = MockReg::new();
+    let power = MockPower::new(GUID_BALANCED, false);
+
+    let session = safety.begin_session("T05 MissingKey", false).unwrap();
+    let action = apply_tweak(
+        &reg,
+        &safety,
+        session.session_id,
+        TweakId::DisableUsbSelectiveSuspend,
+        true,
+    )
+    .expect("apply_tweak must tolerate missing parent key on export");
+
+    assert!(action.reg_backup_path.is_none());
+    assert_eq!(reg.get("DisableSelectiveSuspend"), RegValueData::Dword(1));
+
+    let executor = TweaksRollbackExecutor {
+        reg: &reg,
+        power: &power,
+    };
+    let report = safety
+        .rollback_action(action.action_id, &executor)
+        .expect("rollback must succeed via executor");
+    assert!(report.is_all_succeeded());
+    assert_eq!(reg.get("DisableSelectiveSuspend"), RegValueData::Absent);
+}

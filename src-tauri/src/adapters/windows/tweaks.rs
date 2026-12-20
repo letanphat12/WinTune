@@ -647,6 +647,14 @@ pub fn list_tweaks(reg: &dyn RegistryValueProvider) -> Vec<TweakItem> {
         .collect()
 }
 
+fn is_missing_registry_key_error(msg: &str) -> bool {
+    let lower = msg.to_lowercase();
+    lower.contains("unable to find")
+        || lower.contains("cannot find")
+        || lower.contains("không tìm thấy")
+        || lower.contains("找不到")
+}
+
 pub fn apply_tweak<R: RegistryBackupProvider, P: RestorePointProvider>(
     reg: &dyn RegistryValueProvider,
     safety: &SafetyManager<R, P>,
@@ -659,7 +667,15 @@ pub fn apply_tweak<R: RegistryBackupProvider, P: RestorePointProvider>(
     let after = id.target_value(enable);
 
     let reg_backup_path = if s.risk.requires_backup() {
-        Some(safety.backup_registry_key(session_id, Uuid::new_v4(), s.key)?)
+        match safety.backup_registry_key(session_id, Uuid::new_v4(), s.key) {
+            Ok(path) => Some(path),
+            Err(CoreError::Win32 {
+                code: 1,
+                ref message,
+                ..
+            }) if is_missing_registry_key_error(message) || before == RegValueData::Absent => None,
+            Err(e) => return Err(e),
+        }
     } else {
         None
     };

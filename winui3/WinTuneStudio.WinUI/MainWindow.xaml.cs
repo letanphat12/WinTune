@@ -22,6 +22,7 @@ public sealed partial class MainWindow : Window
     private bool _isDark = true;
     private bool _suppressLang;
     private UacStatus? _uacStatus;
+    private string _detectedOem = string.Empty;
 
     public MainWindow()
     {
@@ -115,7 +116,25 @@ public sealed partial class MainWindow : Window
         NavCleaner.Content = Loc.T("nav_cleaner");
         NavTweaks.Content = Loc.T("nav_tweaks");
         NavBloatware.Content = Loc.T("nav_bloatware");
-        NavHardware.Content = Loc.T("nav_hardware");
+        if (string.Equals(_detectedOem, "Lenovo", StringComparison.OrdinalIgnoreCase))
+        {
+            NavHardware.Visibility = Visibility.Visible;
+            NavHardware.Content = Loc.T("nav_oem_lenovo");
+        }
+        else if (string.Equals(_detectedOem, "Asus", StringComparison.OrdinalIgnoreCase))
+        {
+            NavHardware.Visibility = Visibility.Visible;
+            NavHardware.Content = Loc.T("nav_oem_asus");
+        }
+        else
+        {
+            NavHardware.Visibility = Visibility.Collapsed;
+            if (ContentFrame.CurrentSourcePageType == typeof(HardwarePage))
+            {
+                NavView.SelectedItem = NavDashboard;
+                ContentFrame.Navigate(typeof(DashboardPage));
+            }
+        }
         NavSafety.Content = Loc.T("nav_safety");
 
         ThemeText.Text = _isDark ? Loc.T("theme_dark") : Loc.T("theme_light");
@@ -145,6 +164,15 @@ public sealed partial class MainWindow : Window
         {
             await WinTuneCoreBridge.Instance.InitializeAsync();
             _uacStatus = await WinTuneCoreBridge.Instance.GetUacStatusAsync();
+            try
+            {
+                var specs = await WinTuneCoreBridge.Instance.GetSystemSpecsAsync();
+                _detectedOem = specs.DetectedOem ?? string.Empty;
+            }
+            catch
+            {
+                _detectedOem = string.Empty;
+            }
             DispatcherQueue.TryEnqueue(ApplyShellLocalization);
         }
         catch (Exception ex)

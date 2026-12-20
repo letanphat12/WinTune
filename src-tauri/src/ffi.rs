@@ -22,6 +22,10 @@ use crate::adapters::windows::cleaner::{
 use crate::adapters::windows::hardware::{
     self as win_hw, AsusPerformanceMode, LenovoBatteryMode, LenovoThermalMode,
 };
+use crate::adapters::windows::lenovo::{
+    self as win_lenovo, AlwaysOnUsbMode, HybridMode, InstantBootMode,
+    LenovoCustomModeSavePayload, LenovoPowerMode, WhiteKeyboardBacklightMode,
+};
 use crate::adapters::windows::memory::{
     AutoCleanConfig, MemoryOptimizerProvider, WindowsMemoryOptimizer,
 };
@@ -800,6 +804,122 @@ fn dispatch_command(cmd: &str, args: &Map<String, Value>) -> Result<Value, Strin
             let winget_id: String = req_arg(args, "winget_id", "wingetId")?;
             let res =
                 run_blocking(rt, move || win_hw::install_oem_tool_winget(&winget_id).map_err(e2s))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        // --- Lenovo Legion / LOQ full native controller (LLT parity) ---
+        "get_lenovo_full_status" => {
+            let res = run_blocking(rt, || Ok(win_lenovo::get_lenovo_full_status()))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "lenovo_set_power_mode" => {
+            let mode: LenovoPowerMode = req_arg(args, "mode", "mode")?;
+            let res = run_blocking(rt, move || win_lenovo::set_power_mode(mode).map_err(e2s))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "lenovo_set_battery_night_charge" => {
+            let enabled: bool = req_arg(args, "enabled", "enabled")?;
+            let res = run_blocking(rt, move || {
+                win_lenovo::set_battery_night_charge(enabled).map_err(e2s)
+            })?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "lenovo_set_always_on_usb" => {
+            let mode: AlwaysOnUsbMode = req_arg(args, "mode", "mode")?;
+            let res =
+                run_blocking(rt, move || win_lenovo::set_always_on_usb(mode).map_err(e2s))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "lenovo_set_instant_boot" => {
+            let mode: InstantBootMode = req_arg(args, "mode", "mode")?;
+            let res =
+                run_blocking(rt, move || win_lenovo::set_instant_boot(mode).map_err(e2s))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "lenovo_set_flip_to_boot" => {
+            let enabled: bool = req_arg(args, "enabled", "enabled")?;
+            let res =
+                run_blocking(rt, move || win_lenovo::set_flip_to_boot(enabled).map_err(e2s))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "lenovo_set_hybrid_mode" => {
+            let mode: HybridMode = req_arg(args, "mode", "mode")?;
+            let res = run_blocking(rt, move || win_lenovo::set_hybrid_mode(mode).map_err(e2s))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "lenovo_set_keyboard_backlight" => {
+            let mode: WhiteKeyboardBacklightMode = req_arg(args, "mode", "mode")?;
+            let res = run_blocking(rt, move || {
+                win_lenovo::set_keyboard_backlight(mode).map_err(e2s)
+            })?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "lenovo_set_panel_logo" => {
+            let enabled: bool = req_arg(args, "enabled", "enabled")?;
+            let res =
+                run_blocking(rt, move || win_lenovo::set_panel_logo(enabled).map_err(e2s))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "lenovo_set_touchpad_lock" => {
+            let enabled: bool = req_arg(args, "enabled", "enabled")?;
+            let res =
+                run_blocking(rt, move || win_lenovo::set_touchpad_lock(enabled).map_err(e2s))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "lenovo_set_fn_lock" => {
+            let enabled: bool = req_arg(args, "enabled", "enabled")?;
+            let res = run_blocking(rt, move || win_lenovo::set_fn_lock(enabled).map_err(e2s))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "lenovo_set_win_key_lock" => {
+            let enabled: bool = req_arg(args, "enabled", "enabled")?;
+            let res =
+                run_blocking(rt, move || win_lenovo::set_win_key_lock(enabled).map_err(e2s))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "turn_off_monitors" => {
+            win_lenovo::turn_off_monitors();
+            Ok(serde_json::json!({ "ok": true }))
+        }
+        "set_microphone_muted" => {
+            let muted: bool = req_arg(args, "muted", "muted")?;
+            let res =
+                run_blocking(rt, move || win_lenovo::set_microphone_muted(muted).map_err(e2s))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "dgpu_restart" => {
+            let res = run_blocking(rt, || win_lenovo::restart_dgpu().map_err(e2s))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "dgpu_kill_apps" => {
+            let res = run_blocking(rt, || win_lenovo::kill_dgpu_apps().map_err(e2s))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "lenovo_set_gpu_oc" => {
+            let enabled: bool = req_arg(args, "enabled", "enabled")?;
+            let core_delta_mhz: i32 = opt_arg(args, "core_delta_mhz", "coreDeltaMhz", 0)?;
+            let memory_delta_mhz: i32 = opt_arg(args, "memory_delta_mhz", "memoryDeltaMhz", 0)?;
+            let res = run_blocking(rt, move || {
+                win_lenovo::set_gpu_oc(enabled, core_delta_mhz, memory_delta_mhz).map_err(e2s)
+            })?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "get_lenovo_custom_mode" => {
+            let res = run_blocking(rt, || Ok(win_lenovo::get_lenovo_custom_mode_state()))?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "save_apply_lenovo_custom_mode" => {
+            let payload: LenovoCustomModeSavePayload = req_arg(args, "state", "state")?;
+            let apply_now: bool = opt_arg(args, "apply_now", "applyNow", true)?;
+            let res = run_blocking(rt, move || {
+                win_lenovo::save_apply_lenovo_custom_mode(payload, apply_now).map_err(e2s)
+            })?;
+            serde_json::to_value(res).map_err(e2s)
+        }
+        "lenovo_delete_custom_preset" => {
+            let preset_id: String = req_arg(args, "preset_id", "presetId")?;
+            let res = run_blocking(rt, move || {
+                win_lenovo::delete_lenovo_custom_preset(&preset_id).map_err(e2s)
+            })?;
             serde_json::to_value(res).map_err(e2s)
         }
         other => Err(format!("unknown command: {other}")),

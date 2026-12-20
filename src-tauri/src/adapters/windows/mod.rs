@@ -1,6 +1,7 @@
 pub mod bloatware;
 pub mod cleaner;
 pub mod hardware;
+pub mod lenovo;
 pub mod memory;
 pub mod power;
 pub mod services;
